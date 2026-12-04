@@ -24,9 +24,9 @@ export function describeContact(result) {
   }
   const kind = KINDS[result.kind];
   if (result.belongs) {
-    return `Yes: ${result.normalised} is one of ${result.organisation}'s own ${kind}.`;
+    return `Yes: ${result.normalised} is one of the ${kind} published by ${result.organisation}.`;
   }
-  return `No: ${result.normalised} is not one of ${result.organisation}'s ${kind}. Ours: ${result.official.join(", ") || "none"}.`;
+  return `No: ${result.normalised} is not one of the ${kind} published by ${result.organisation}. Published: ${result.official.join(", ") || "none"}.`;
 }
 
 /**
