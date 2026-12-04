@@ -1,0 +1,26 @@
+# Runs every test suite (the three sites, the Sender Desk kit and the crawler) with the
+# root "npm test". The tests use a scripted model and local fixtures, so they need no AI key
+# and no secret, and the token stays read-only.
+
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: All test suites
+        run: npm test

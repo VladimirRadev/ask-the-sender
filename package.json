@@ -1,0 +1,12 @@
+{
+  "name": "ask-the-sender-repository",
+  "private": true,
+  "type": "module",
+  "description": "Ask the Sender: runs the test suites of the three sites, the Sender Desk kit and the crawler. No dependencies.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "npm test --prefix sites/ask-the-sender && npm test --prefix sites/marrow-point-parcel && npm test --prefix sites/marrow-point-savings && npm test --prefix kit/sender-desk && npm test --prefix crawler"
+  }
+}

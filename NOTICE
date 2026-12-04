@@ -1,0 +1,37 @@
+Ask the Sender
+Copyright (c) 2026 Vladimir Radev. Our own code is under the MIT License (LICENSE).
+
+This repository also contains files from cognizant-ai-labs/agentic-web
+(https://github.com/cognizant-ai-labs/agentic-web), commit
+c670081c4b15610d68901e3ff648e5ae03ad7e6f (4 Dec 2026), under the Apache License 2.0.
+They are not under the MIT License. The full Apache License 2.0 text is in
+tools/agentify-website/LICENSE and in each runtime/LICENSE.txt.
+
+Copied unchanged:
+
+  sites/ask-the-sender/runtime/        <- skills/agentify-website/runtime/ (whole folder)
+  sites/marrow-point-parcel/runtime/   <- skills/agentify-website/runtime/ (whole folder)
+  sites/marrow-point-savings/runtime/  <- skills/agentify-website/runtime/ (whole folder)
+  tools/agentify-website/              <- skills/agentify-website/ scripts/, templates/ and
+                                          runtime/, plus the LICENSE; its own NOTICE lists
+                                          each file
+  sites/*/bridge/action-bridge.html and kit/sender-desk/template/bridge/action-bridge.html
+                                       <- skills/agentify-website/templates/bridge/action-bridge.html
+                                          (copied by build_network.mjs)
+  sites/ask-the-sender/tests/stub_dialog.mjs, stub_document.mjs, stub_element.mjs,
+  sites/*/tests/scripted_model.mjs and kit/sender-desk/template/tests/scripted_model.mjs
+                                       <- skills/agentify-website/templates/tests/ (one
+                                          header line added that names the source)
+
+The runtime is itself a copy of the nsdeploy browser runtime (Apache 2.0);
+runtime/README.md and runtime/LICENSE.txt describe its origin and the edits made upstream.
+
+Adapted from the same commit (our changes are marked in each file's header):
+
+  sites/*/site.js and kit/sender-desk/template/site.js
+                                       <- skills/agentify-website/templates/site.js
+  sites/*/styles.css and kit/sender-desk/template/styles.css (the assistant part)
+                                       <- skills/agentify-website/templates/assistant.css
+  sites/*/tests/agentified.test.mjs or desk.test.mjs, and
+  kit/sender-desk/template/tests/desk.test.mjs
+                                       <- skills/agentify-website/templates/tests/agentified.test.mjs
