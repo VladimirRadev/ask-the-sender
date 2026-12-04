@@ -1,0 +1,22 @@
+{
+  "brand": "Fixture Parcel Desk",
+  "networks": [
+    {
+      "name": "parcel_desk",
+      "front_man": "parcel_desk_agent",
+      "hocon": "./parcel_desk.network.json"
+    }
+  ],
+  "allowed_peers": [],
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/missing-bridge.html",
+    "agentTools": [
+      "get_sender_facts",
+      "check_reference",
+      "check_contact"
+    ]
+  },
+  "sender_facts": "./sender-facts.json"
+}
