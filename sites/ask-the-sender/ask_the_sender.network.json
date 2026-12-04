@@ -10,7 +10,7 @@
     ]
   },
   "llm_config": {
-    "model_name": "google/gemma-4-31b-it:free"
+    "model_name": "nvidia/nemotron-3.5-super-vl:free"
   },
   "max_steps": 12,
   "link_labels": {

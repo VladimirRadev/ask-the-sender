@@ -9,6 +9,25 @@
  */
 export class AssistantMount {
   /**
+   * Make Connect with OpenRouter save the network's own default model. The runtime's button
+   * saves a fixed model of its own, which then overrides llm_config.model_name, so without
+   * this the network's one model line would not reach visitors who connect.
+   *
+   * :param siteBase: The folder that holds agent-manifest.json.
+   * :return: A promise of the model Connect now saves, or null when the network names none.
+   */
+  static async useNetworkModel(siteBase) {
+    const manifest = await (await fetch(new URL("agent-manifest.json", siteBase))).json();
+    const network = await (await fetch(new URL(manifest.networks[0].hocon, siteBase))).json();
+    const model = network.llm_config?.model_name || null;
+    if (model) {
+      const { OpenRouterConnect } = await import("./runtime/openrouter-connect.js");
+      OpenRouterConnect.MODEL = model;
+    }
+    return model;
+  }
+
+  /**
    * Boot the runtime and report the result in the status line.
    *
    * :return: The runtime engine, or null when boot failed.
@@ -18,6 +37,7 @@ export class AssistantMount {
     const siteBase = new URL("./", import.meta.url).href;
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
+      await AssistantMount.useNetworkModel(siteBase);
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,

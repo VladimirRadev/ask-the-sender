@@ -20,10 +20,11 @@
         ]
     },
 
-    # The model to use when the visitor picks none in the settings. It is the free model
-    # that "Connect with OpenRouter" fills in, on the default router in agent-manifest.json.
+    # The default model, on the default router in agent-manifest.json: the one place to change
+    # it. site.js makes "Connect with OpenRouter" save this model too. A free model that
+    # answered tool calls on 4 Dec 2026, when google/gemma-4-31b-it:free was rate-limited.
     "llm_config": {
-        "model_name": "google/gemma-4-31b-it:free"
+        "model_name": "nvidia/nemotron-3.5-super-vl:free"
     },
 
     # Maximum model/tool round trips per agent invocation (runtime default 12).
