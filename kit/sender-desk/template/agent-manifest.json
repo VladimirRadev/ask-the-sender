@@ -1,0 +1,79 @@
+{
+  "brand": "Example Sender Sender Desk",
+  "networks": [
+    {
+      "name": "sender_desk",
+      "front_man": "sender_desk_agent",
+      "hocon": "./sender_desk.network.json",
+      "description": "Ask whether a message, link, phone number or SMS sender name really comes from Example Sender.",
+      "tags": [
+        "agentified-website",
+        "sender-desk"
+      ],
+      "sample_queries": [
+        "Is a text from EXSENDER really from Example Sender?",
+        "Is sender-help.example one of your websites?",
+        "Is +44 7700 900999 your phone number?",
+        "Does Example Sender ever ask for a card number by text message?",
+        "Can you tell me what is in my account?"
+      ]
+    }
+  ],
+  "sender_facts": "./sender-facts.json",
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "sender_desk",
+    "front_man": "sender_desk_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f5f8b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "sender_desk",
+        "front_man": "sender_desk_agent",
+        "aliases": [
+          "sender_desk",
+          "sender_desk_agent"
+        ],
+        "url": "sender_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_sender_facts",
+      "check_contact"
+    ]
+  }
+}

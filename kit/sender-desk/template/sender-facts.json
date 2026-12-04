@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "organisation": "Example Sender (fictional demo company)",
+  "domains": ["sender.example"],
+  "sms_sender_ids": ["EXSENDER"],
+  "phone_numbers": ["+447700900999"],
+  "never_asks": ["payment by a link in a text message", "card number", "PIN, password or one-time code", "installing an app"],
+  "desk": "https://sender.example/sender_desk",
+  "report": "https://sender.example/report.html"
+}

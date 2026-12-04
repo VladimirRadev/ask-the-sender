@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sender Desk facts (sender-facts.json)",
+  "description": "A company's own published sender facts, served from its own domain next to its agent-manifest.json, which names it in \"sender_facts\". Lowercase domains, phone numbers in E.164 form (+ and digits only).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "organisation", "domains", "sms_sender_ids", "phone_numbers", "never_asks", "desk", "report"],
+  "properties": {
+    "version": {
+      "description": "The format version.",
+      "const": 1
+    },
+    "organisation": {
+      "description": "The company's name as its customers know it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "domains": {
+      "description": "Every web domain the company sends messages or links from, lowercase, exact host names. The desk's own host must be one of them; every other one must serve /.well-known/sender-desk.json naming the same desk.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9-]{2,63}$"
+      }
+    },
+    "sms_sender_ids": {
+      "description": "The alphanumeric SMS sender names the company uses, up to 11 letters, digits or spaces.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9 ]{1,11}$"
+      }
+    },
+    "phone_numbers": {
+      "description": "The phone numbers the company calls or texts from, in E.164 form, such as +447700900123.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^\\+[1-9][0-9]{6,14}$"
+      }
+    },
+    "never_asks": {
+      "description": "What the company never asks for by message, in short plain phrases, such as \"card number\".",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "desk": {
+      "description": "The desk's network URL: the https folder that holds agent-manifest.json, then the network name.",
+      "type": "string",
+      "pattern": "^https://[a-z0-9.-]+(:[0-9]+)?(/[^/?#\\s]+)*/[A-Za-z0-9_-]+$"
+    },
+    "report": {
+      "description": "The https page where people report a message that falsely claims to come from the company.",
+      "type": "string",
+      "pattern": "^https://[a-z0-9.-]+(:[0-9]+)?(/[^?#\\s]*)?$"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "brand": "Marrow Point Parcel Sender Desk",
+  "networks": [
+    {
+      "name": "parcel_desk",
+      "front_man": "parcel_desk_agent",
+      "hocon": "./parcel_desk.network.json",
+      "description": "Ask whether a message, link, phone number, SMS sender name or tracking number really comes from Marrow Point Parcel.",
+      "tags": [
+        "agentified-website",
+        "sender-desk"
+      ],
+      "sample_queries": [
+        "Is a text from MPPARCEL really from Marrow Point Parcel?",
+        "Does tracking number MP-48213 exist, and is any fee due?",
+        "Is marrowpoint-parcel-help.example one of your websites?",
+        "Is +44 7700 900123 really your phone number?",
+        "Can you change the delivery address of my parcel?"
+      ]
+    }
+  ],
+  "sender_facts": "./sender-facts.json",
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "parcel_desk",
+    "front_man": "parcel_desk_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#8a3b12"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "parcel_desk",
+        "front_man": "parcel_desk_agent",
+        "aliases": [
+          "parcel_desk",
+          "parcel_desk_agent"
+        ],
+        "url": "parcel_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_sender_facts",
+      "check_contact",
+      "check_reference"
+    ]
+  }
+}

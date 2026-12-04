@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marrow Point Parcel · Track a parcel and check our messages</title>
+  <meta name="description" content="Marrow Point Parcel, a fictional demo courier. Track a parcel, check whether a message really comes from us, and ask our Sender Desk.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/desk-page.js"></script>
+  <script type="module" src="js/page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <p class="demo-banner">Fictional demo company for the Ask the Sender project. No real parcels, payments or people.</p>
+  <header class="site-header">
+    <p class="brand"><span aria-hidden="true">&#9993;</span> Marrow Point Parcel</p>
+    <h1>Parcels across Marrow Point, delivered by people who know the town</h1>
+    <p>Track a parcel, and check whether a text, call or link that uses our name really comes from us.</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="track-heading">
+      <h2 id="track-heading">Track a parcel</h2>
+      <form id="track-form">
+        <label for="track-reference">Tracking number</label>
+        <div class="row">
+          <input id="track-reference" name="reference" maxlength="40" placeholder="MP-48213" autocomplete="off" required>
+          <button type="submit">Track</button>
+        </div>
+      </form>
+      <p id="track-result" class="result" role="status"></p>
+      <p class="hint">Tracking shows the status and any fee. It never shows names or addresses.</p>
+    </section>
+
+    <section class="card" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">How to tell it is really us</h2>
+      <dl class="facts">
+        <dt>Our website</dt>
+        <dd><ul id="facts-domains"></ul></dd>
+        <dt>Our text messages come from</dt>
+        <dd><ul id="facts-sms"></ul></dd>
+        <dt>We call and text only from</dt>
+        <dd><ul id="facts-phones"></ul></dd>
+      </dl>
+      <h3>We never ask you for</h3>
+      <ul id="facts-never"></ul>
+      <p>Got a message that uses our name but fails these checks? <a href="report.html">Report it</a>.</p>
+      <noscript><p>These facts are also in <a href="sender-facts.json">sender-facts.json</a>.</p></noscript>
+    </section>
+
+    <section class="card" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Check a link, number or sender name</h2>
+      <form id="contact-form">
+        <label for="contact-value">Paste one link, phone number or SMS sender name from the message</label>
+        <div class="row">
+          <input id="contact-value" name="value" maxlength="200" placeholder="https://..." autocomplete="off" required>
+          <button type="submit">Check</button>
+        </div>
+      </form>
+      <p id="contact-result" class="result" role="status"></p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask our Sender Desk</h2>
+      <p>Paste the details of a message that claims to be from us. The desk checks the tracking number, links, phone numbers and sender names against our own published facts. Other agentic websites, such as Ask the Sender, can ask it the same questions for their visitors.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. The desk only reads public facts and changes nothing.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the checks above.</p>
+      <div id="agent-app" data-greeting="I am Marrow Point Parcel's Sender Desk. Give me a tracking number, link, phone number or SMS sender name from a message, and I will check it against our own published facts.">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Marrow Point Parcel is a fictional demo company in the made-up town of Marrow Point. Its phone number is from the UK range reserved for fiction.</p>
+  </footer>
+</body>
+</html>
