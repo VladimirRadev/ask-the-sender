@@ -244,8 +244,10 @@ The kit page links the kit in the GitHub repository `VladimirRadev/ask-the-sende
 - **Request length to a desk.** The consent card shows only the first 140 characters of a request. The liaison is told
   to stay under that length, and a unit test checks that the instruction and its example are in the network; a model
   can still ignore it.
-- **Free model limit.** OpenRouter's free models allow about 50 requests a day without credits, and one chat turn with
-  a desk call takes about 4 to 6 requests. Visitors use their own key; the site supplies no tokens.
+- **Free model limit.** OpenRouter's free models allow 50 requests a day without credits, and one chat turn with a
+  desk call took 7 or 8 requests in our live runs. A free model can also be rate-limited upstream for a while; the chat
+  then shows the provider's error, and another free model can be picked in the settings. Visitors use their own key;
+  the site supplies no tokens.
 - **A desk that never answers** leaves the chat waiting. This is a known limit of the official runtime.
 - **Not a blocklist and not a guarantee.** A match means only that the message's contacts are the company's own; the
   advice to never share codes or card details is shown with every verdict.
