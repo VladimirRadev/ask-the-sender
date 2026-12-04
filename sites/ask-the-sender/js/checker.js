@@ -70,7 +70,7 @@ export class Checker {
         type: "string",
         minLength: 1,
         maxLength: 5000,
-        description: "The whole message, as received. On the Ask the Sender page, leave it out to check the message in the page's paste box.",
+        description: "The whole message, as received. Required in practice: without it the check is refused, and the page's paste box is never read.",
       },
     },
   };

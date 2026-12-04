@@ -160,6 +160,9 @@ class AgentifiedSiteTest {
     const loaded = await AgentifiedSiteTest.load();
     const parameters = loaded.network.getAgentSpec(LIAISON).function.parameters;
     assert.deepEqual(Object.keys(parameters.properties), ["company", "reference", "link_domain", "asks"]);
+    // The runtime does not enforce these between agents; they tell the model the limits.
+    assert.equal(parameters.additionalProperties, false);
+    assert.deepEqual(Object.values(parameters.properties).map((field) => field.maxLength), [80, 40, 253, 100]);
   }
 
   /**
@@ -223,24 +226,29 @@ class AgentifiedSiteTest {
   }
 
   /**
-   * check_message without a text reads the paste box and changes nothing on the page; an
-   * empty box is refused.
+   * check_message needs the text and never reads the paste box; it shows its verdict on the page; an
+   * empty or missing text is refused.
    */
-  static async testCheckReadsThePasteBoxAndChangesNothing() {
+  static async testCheckNeedsTheTextAndShowsTheVerdict() {
     const loaded = await AgentifiedSiteTest.load();
     const registry = await AgentifiedSiteTest.registry();
     const ctx = AgentifiedSiteTest.context(loaded, registry, new ScriptedModel([]));
     const table = await buildToolTable(ctx, loaded.network.getAgentSpec("sender_check_desk"), [], null);
     const entry = table.toolByName.get("website_check_message");
-    App.page.box.value = "";
-    const empty = await dispatchToolCall(ctx, entry, {}, null, []);
-    assert.equal(empty.result.ok, false);
+    // Any agent, the liaison too, gets this tool: it must never read the paste box.
     App.page.box.value = Messages.BANK_CODE;
-    const before = document.snapshot();
-    const receipt = await dispatchToolCall(ctx, entry, {}, null, []);
+    for (const args of [{}, {text: "   "}]) {
+      const refused = await dispatchToolCall(ctx, entry, args, null, []);
+      assert.equal(refused.result.ok, false);
+      assert.ok(!JSON.stringify(refused.result).includes("Savings"), "check_message read the paste box.");
+    }
+    const receipt = await dispatchToolCall(ctx, entry, {text: Messages.PARCEL_SCAM}, null, []);
     assert.equal(receipt.status, "succeeded");
-    assert.equal(receipt.result.label, "Not from Marrow Point Savings");
-    assert.deepEqual(document.snapshot(), before, "check_message changed the page.");
+    assert.equal(receipt.result.label, "Not from Marrow Point Parcel");
+    // The page shows the same code verdict, above the chat, and keeps the visitor's box.
+    assert.equal(App.page.verdict.hidden, false);
+    assert.equal(App.page.label.textContent, "Not from Marrow Point Parcel");
+    assert.equal(App.page.box.value, Messages.BANK_CODE);
     await assert.rejects(dispatchToolCall(ctx, entry, {message: "x"}, null, []), /Unexpected arguments\.message/);
   }
 
@@ -390,7 +398,7 @@ test("agentTools are the page's two local-only reads", AgentifiedSiteTest.testAc
 test("the bridge shares both reads with every site, with the page's input", AgentifiedSiteTest.testBridgeSharesBothReadsWithEverySite);
 test("the bridge's check needs the message text", AgentifiedSiteTest.testBridgeCheckNeedsTheText);
 test("the front agent gets exactly its three tools", AgentifiedSiteTest.testFrontAgentHasThreeTools);
-test("check_message reads the paste box and changes nothing", AgentifiedSiteTest.testCheckReadsThePasteBoxAndChangesNothing);
+test("check_message needs the text, never reads the paste box, and shows its verdict", AgentifiedSiteTest.testCheckNeedsTheTextAndShowsTheVerdict);
 test("scripted turn: the liaison never receives the message and asks the right desk", AgentifiedSiteTest.testLiaisonNeverReceivesTheMessage);
 test("the front agent looks a company up through website_find_sender", AgentifiedSiteTest.testFindSenderRunsAsTool);
 test("the consent card gets focus, and focus then returns to the chat", AgentifiedSiteTest.testConsentFocusesTheCardThenTheChat);

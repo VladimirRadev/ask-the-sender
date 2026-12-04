@@ -28,7 +28,7 @@ class SiteActions {
   static checkMessageAction() {
     return {
       name: "check_message",
-      description: "Check a message with this site's code, not a model: the company it claims to be from, and its links, numbers and requests against that company's own published facts. Returns the verdict (never safe), each reason with the quoted words, and the references, link domains and requests found. Call it before saying anything about a message, and again in each turn that needs it. Changes nothing.",
+      description: "Check a message with this site's code, not a model: the company it claims to be from, and its links, numbers and requests against that company's own published facts. Returns the verdict (never safe), each reason with the quoted words, and the references, link domains and requests found. Give the whole message as text: it never reads the page's paste box. Call it before saying anything about a message, and again in each turn that needs it. Shows the verdict on the page and changes nothing else.",
       effect: "read",
       inputSchema: Checker.CHECK_INPUT,
       execute: SiteActions.checkMessage,
@@ -36,17 +36,21 @@ class SiteActions {
   }
 
   /**
-   * Check the given text, or the message in the paste box.
+   * Check the given text and show the verdict on the page, so the code's verdict is always
+   * visible above the chat. It never reads the paste box: every agent, the liaison too,
+   * gets this tool, and the liaison must not see the message.
    *
-   * :param args: The validated arguments, with an optional text.
-   * :return: A promise of the check's result, or ok false when there is no message.
+   * :param args: The validated arguments, with the text.
+   * :return: A promise of the check's result, or ok false without a text.
    */
   static async checkMessage(args) {
-    const text = args.text ?? App.page.messageText();
+    const text = String(args.text ?? "").trim();
     if (!text) {
-      return {ok: false, reason: "There is no message to check: the paste box is empty. Ask the visitor to paste the message in the box."};
+      return {ok: false, reason: "Give the whole message as text. This tool never reads the page's paste box: ask the visitor to paste the message in the chat."};
     }
-    return Checker.check(text, await Directory.entries());
+    const result = Checker.check(text, await Directory.entries());
+    App.page.render(result);
+    return result;
   }
 
   /**

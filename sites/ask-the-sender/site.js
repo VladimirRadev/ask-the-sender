@@ -14,7 +14,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Paste a message in the box above and press Check, or paste it here. I explain the verdict in plain words, in your language, and I can ask the company's own Sender Desk about the reference and the link, after you agree.";
+  static GREETING = "Paste the message here: I check it with this site's code, explain the verdict in plain words, in your language, and can ask the company's own Sender Desk about the reference and the link, after you agree. The box above works without me.";
 
   /**
    * Boot the runtime and report the result in the status line.
