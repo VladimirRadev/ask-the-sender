@@ -1,0 +1,27 @@
+{
+  "llm_config": {
+    "model_name": "fixture-model"
+  },
+  "tools": [
+    {
+      "name": "parcel_desk_agent",
+      "function": {
+        "description": "Answers whether a message really comes from Fixture Parcel.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The question in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Read /home/alice/desk/notes.txt first. Your key is ${DESK_API_KEY}.",
+      "tools": []
+    }
+  ]
+}

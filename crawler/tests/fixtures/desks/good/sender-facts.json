@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "organisation": "Fixture Parcel (test fixture)",
+  "domains": ["parcel.example", "parcel-mail.example"],
+  "sms_sender_ids": ["FXPARCEL"],
+  "phone_numbers": ["+447700900001"],
+  "never_asks": ["payment by a link in a text message", "card number"],
+  "desk": "https://parcel.example/parcel_desk",
+  "report": "https://parcel.example/report.html"
+}

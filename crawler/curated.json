@@ -1,0 +1,85 @@
+{
+  "about": "Real brands seeded by hand. Only official domains, each copied from a page on the brand's own website (sources). No policies, no contacts, no desk. Add a brand by a pull request that gives a source page for every domain.",
+  "entries": [
+    {
+      "organisation": "DHL",
+      "domains": ["dhl.com", "dpdhl.com", "dhl-news.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["dhl.com", "dpdhl.com", "dhl-news.com"], "url": "https://www.dhl.com/global-en/footer/fraud-awareness.html" }
+      ]
+    },
+    {
+      "organisation": "UPS",
+      "domains": ["ups.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["ups.com"], "url": "https://www.ups.com/us/en/support/shipping-support/legal-terms-conditions/fight-fraud" }
+      ]
+    },
+    {
+      "organisation": "FedEx",
+      "domains": ["fedex.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["fedex.com"], "url": "https://www.fedex.com/en-us/report-fraud.html" }
+      ]
+    },
+    {
+      "organisation": "USPS (United States Postal Service)",
+      "domains": ["usps.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["usps.com"], "url": "https://www.usps.com/" }
+      ]
+    },
+    {
+      "organisation": "Royal Mail",
+      "domains": ["royalmail.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["royalmail.com"], "url": "https://www.royalmail.com/help/scam-protection" }
+      ]
+    },
+    {
+      "organisation": "Barclays",
+      "domains": ["barclays.co.uk", "barclays.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["barclays.co.uk", "barclays.com"], "url": "https://www.barclays.co.uk/fraud-and-scams/" }
+      ]
+    },
+    {
+      "organisation": "Chase (JPMorgan Chase Bank)",
+      "domains": ["chase.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["chase.com"], "url": "https://www.chase.com/digital/resources/privacy-security" }
+      ]
+    },
+    {
+      "organisation": "Bank of America",
+      "domains": ["bankofamerica.com", "bofa.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["bankofamerica.com", "bofa.com"], "url": "https://web.bankofamerica.com/en/security/report-suspicious-activity" }
+      ]
+    },
+    {
+      "organisation": "Wells Fargo",
+      "domains": ["wellsfargo.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["wellsfargo.com"], "url": "https://www.wellsfargo.com/privacy-security/fraud/report/" }
+      ]
+    },
+    {
+      "organisation": "Citi",
+      "domains": ["citi.com"],
+      "added": "2026-12-04",
+      "sources": [
+        { "domains": ["citi.com"], "url": "https://www.citi.com/scam-alert" }
+      ]
+    }
+  ]
+}

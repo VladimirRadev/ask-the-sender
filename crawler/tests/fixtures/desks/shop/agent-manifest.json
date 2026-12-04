@@ -1,0 +1,10 @@
+{
+  "brand": "Fixture Shop",
+  "networks": [
+    {
+      "name": "shop",
+      "front_man": "shop_assistant",
+      "hocon": "./shop.network.json"
+    }
+  ]
+}

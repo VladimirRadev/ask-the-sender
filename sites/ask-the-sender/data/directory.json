@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "generated": "2026-12-04T06:17:03Z",
+  "entries": [
+    {
+      "trust": "published",
+      "desk": "https://marrow-point-parcel.github.io/parcel_desk",
+      "facts": {
+        "version": 1,
+        "organisation": "Marrow Point Parcel (fictional demo company)",
+        "domains": [
+          "marrow-point-parcel.github.io"
+        ],
+        "sms_sender_ids": [
+          "MPPARCEL"
+        ],
+        "phone_numbers": [
+          "+447700900123"
+        ],
+        "never_asks": [
+          "payment by a link in a text message",
+          "card number",
+          "PIN or one-time code",
+          "installing an app"
+        ],
+        "desk": "https://marrow-point-parcel.github.io/parcel_desk",
+        "report": "https://marrow-point-parcel.github.io/report.html"
+      },
+      "sha256": "2f7743addbb4132a294a80529a48053c7f2d846ae1387441667710ffce56f0b5",
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "published",
+      "desk": "https://marrow-point-savings.github.io/savings_desk",
+      "facts": {
+        "version": 1,
+        "organisation": "Marrow Point Savings (fictional demo company)",
+        "domains": [
+          "marrow-point-savings.github.io"
+        ],
+        "sms_sender_ids": [
+          "MPSAVINGS"
+        ],
+        "phone_numbers": [
+          "+447700900456"
+        ],
+        "never_asks": [
+          "PIN, password or one-time code",
+          "card number or card security code",
+          "moving money to a 'safe account'",
+          "signing in through a link in a text message",
+          "installing an app to protect your account"
+        ],
+        "desk": "https://marrow-point-savings.github.io/savings_desk",
+        "report": "https://marrow-point-savings.github.io/report.html"
+      },
+      "sha256": "5772fd5820a7cf7b587f59aa4a1a899796d57ff300919589a3548b6358ba70eb",
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "DHL",
+        "domains": [
+          "dhl.com",
+          "dpdhl.com",
+          "dhl-news.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://www.dhl.com/global-en/footer/fraud-awareness.html"
+      ],
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "UPS",
+        "domains": [
+          "ups.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://www.ups.com/us/en/support/shipping-support/legal-terms-conditions/fight-fraud"
+      ],
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "FedEx",
+        "domains": [
+          "fedex.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://www.fedex.com/en-us/report-fraud.html"
+      ],
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "USPS (United States Postal Service)",
+        "domains": [
+          "usps.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://www.usps.com/"
+      ],
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "Royal Mail",
+        "domains": [
+          "royalmail.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://www.royalmail.com/help/scam-protection"
+      ],
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "Barclays",
+        "domains": [
+          "barclays.co.uk",
+          "barclays.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://www.barclays.co.uk/fraud-and-scams/"
+      ],
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "Chase (JPMorgan Chase Bank)",
+        "domains": [
+          "chase.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://www.chase.com/digital/resources/privacy-security"
+      ],
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "Bank of America",
+        "domains": [
+          "bankofamerica.com",
+          "bofa.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://web.bankofamerica.com/en/security/report-suspicious-activity"
+      ],
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "Wells Fargo",
+        "domains": [
+          "wellsfargo.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://www.wellsfargo.com/privacy-security/fraud/report/"
+      ],
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "Citi",
+        "domains": [
+          "citi.com"
+        ],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": [
+        "https://www.citi.com/scam-alert"
+      ],
+      "checked": "2026-12-04"
+    }
+  ]
+}

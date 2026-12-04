@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "organisation": "",
+  "domains": ["https://parcel.example/", "parcel-mail.example"],
+  "sms_sender_ids": "FXPARCEL",
+  "phone_numbers": ["07700 900001"],
+  "never_asks": [7],
+  "desk": "https://parcel.example/parcel_desk",
+  "report": "not a url"
+}
