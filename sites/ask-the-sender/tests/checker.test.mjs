@@ -214,3 +214,63 @@ test("find_sender refuses a company that is not listed, without calling it safe"
   assert.doesNotMatch(found.reason, /\bis safe\b/);
   assert.equal(Checker.findSender("marrowpoint-parcel-help.example", ENTRIES).ok, false);
 });
+
+// The review of 4 Dec: each input below gave a wrong verdict before the fix. They run on the
+// published directory, which holds the curated real brands.
+const REAL = JSON.parse(await readFile(new URL("../data/directory.json", import.meta.url), "utf8")).entries;
+const real = (text) => Checker.check(text, REAL);
+
+test("Matches needs every contact compared and no request or urgency", () => {
+  const dhl = real("DHL: your parcel is held at customs. See https://www.dhl.com then call +44 20 3868 0000 immediately with your card number to pay the fee.");
+  assert.equal(dhl.verdict, "warning");
+  assert.ok(rules(dhl).includes("phone_unchecked"));
+  const chase = real("Chase: your account is locked. Call 1-888-555-0199 now. Questions: alerts@chase.com");
+  assert.equal(chase.verdict, "warning");
+  assert.equal(chase.reasons.find((reason) => reason.rule === "phone_unchecked").text, "The number 1-888-555-0199 cannot be checked: Chase's entry lists no phone numbers.");
+});
+
+test("links are found anywhere, in any case and in any script", () => {
+  const cases = [
+    ["Royal Mail: your parcel is held. Info at royalmail.com. Pay the 1.99 GBP fee now at ROYALMAIL-REDELIVERY.COM", ["royalmail.com", "royalmail-redelivery.com"]],
+    ["Royal Mail: your parcel is held. Info at royalmail.com. Pay the fee here:https://royalmail-redelivery.top/pay", ["royalmail.com", "royalmail-redelivery.top"]],
+    ["USPS: package suspended. Update address→https://usps-redelivery.top/x and visit usps.com", ["usps-redelivery.top", "usps.com"]],
+    ["UPS: [ups.com](https://ups-fees.top/pay) see ups.com", ["ups-fees.top", "ups.com"]],
+    ["Royal Mail: track at royalmail.com, pay at rоyalmail.com/pay", ["royalmail.com", new URL("http://rоyalmail.com").hostname]],
+  ];
+  for (const [text, links] of cases) {
+    const result = real(text);
+    assert.deepEqual(result.found.links, links, text);
+    assert.equal(result.verdict, "warning", text);
+  }
+  assert.match(cases[4][1][1], /^xn--/);
+});
+
+test("a request after a negation, and dates and times, do not count", () => {
+  const bank = real("MPSAVINGS: we noticed a new sign-in. If it was you, ignore this. We will never ask for your PIN. Call +447700900456 if not.");
+  assert.equal(bank.verdict, "matches");
+  assert.deepEqual(bank.found.asks, []);
+  const parcel = real("MPPARCEL: parcel MP-48213 is out for delivery today, nothing to pay. https://marrow-point-parcel.github.io/track.html?ref=MP-48213");
+  assert.equal(parcel.verdict, "matches");
+  const dated = real("MPPARCEL: parcel MP-48213 arrives on 05.12.2026 10:00. https://marrow-point-parcel.github.io/track.html");
+  assert.deepEqual(dated.found.phones, []);
+  assert.equal(dated.verdict, "matches");
+  // A request in another sentence than the negation still counts.
+  assert.deepEqual(real("Marrow Point Parcel: nothing is wrong. Pay the 1.99 EUR fee at https://marrowpoint-parcel-help.example/pay").found.asks, ["payment"]);
+});
+
+test("a curated brand's own name under another ending is not called a lookalike, only unlisted", () => {
+  const result = real("DHL: your parcel arrives tomorrow. Details at https://www.dhl.de/");
+  assert.equal(result.verdict, "warning");
+  assert.deepEqual(rules(result), ["link_not_official"]);
+  assert.equal(result.reasons[0].text, "The link goes to www.dhl.de, which is not on the community-curated list of DHL's official domains. That list is not complete and not published by the brand.");
+  // On a shared hosting service the brand's name is still a lookalike.
+  assert.ok(rules(real("DHL: pay the customs fee at https://dhl.github.io/pay")).includes("lookalike"));
+});
+
+test("curated brand names match only in their own case, and only at the start of a label or after a hyphen", () => {
+  assert.equal(real("Thanks for the follow-ups on your order.").company, null);
+  const purchase = real("Your order was confirmed. See https://www.purchase.org/receipt");
+  assert.equal(purchase.company, null);
+  assert.equal(purchase.verdict, "cannot_tell");
+  assert.ok(rules(real("Chase: unlock your card at https://secure-chase-login.top/")).includes("lookalike"));
+});

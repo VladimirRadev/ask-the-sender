@@ -2,6 +2,7 @@
 // Desk directory look-up. Code, not a language model, gives the verdict, so text inside a
 // message, such as a note to AI assistants, cannot change it. This module reads no page,
 // so the page, its actions and the action bridge all share it.
+import { Rdap } from "./rdap.js";
 
 /**
  * Checks a message against the companies in the Sender Desk directory.
@@ -46,6 +47,12 @@ export class Checker {
    * Pressure to act before thinking.
    */
   static URGENCY = /\b(?:within \d+ (?:minutes?|hours?|days?)|immediately|urgent(?:ly)?|final (?:notice|warning|reminder)|last chance|act now|as soon as possible|asap|suspended|locked|blocked|deactivated|will be (?:returned|cancelled|canceled|closed|suspended|deleted|blocked))\b/i;
+
+  /**
+   * A request after one of these words in the same clause is a statement, such as "we will
+   * never ask for your PIN" or "nothing to pay", not a request.
+   */
+  static NEGATION = /\b(?:never|not|no|nothing|don['’]t|won['’]t)\b/i;
 
   /**
    * Digits that stand in for letters in lookalike domains.
@@ -105,14 +112,14 @@ export class Checker {
       const name = Checker.nameOf(entry);
       const curated = entry.trust !== "published";
       const facts = entry.facts;
-      const whose = curated ? `the official domains listed for ${name} (community-curated, not published by the brand)` : `${name}'s own published domains`;
-      const owned = curated ? `is one of ${whose}` : `${name} lists as its own`;
+      const owned = curated ? `is one of the official domains listed for ${name} (community-curated, not published by the brand)` : `${name} lists as its own`;
+      const notOwned = curated ? `is not on the community-curated list of ${name}'s official domains. That list is not complete and not published by the brand` : `is not one of ${name}'s own published domains`;
       if (facts.domains?.length) {
         for (const link of found.links) {
           compared += 1;
           if (!Checker.isOfficial(facts.domains, link.host)) {
             contradictions += 1;
-            reasons.push({rule: "link_not_official", text: `The link goes to ${link.host}, which is not one of ${whose}.`, evidence: link.raw});
+            reasons.push({rule: "link_not_official", text: `The link goes to ${link.host}, which ${notOwned}.`, evidence: link.raw});
           } else {
             matched.push({rule: "link_official", text: `The link goes to ${link.host}, which ${owned}.`, evidence: link.raw});
           }
@@ -127,6 +134,11 @@ export class Checker {
           } else {
             matched.push({rule: "phone_official", text: `The number ${phone} is one of ${name}'s own published numbers.`, evidence: phone});
           }
+        }
+      } else {
+        // A number nobody can compare blocks a match. Every entry lists domains, so links are always compared.
+        for (const phone of found.phones) {
+          reasons.push({rule: "phone_unchecked", text: `The number ${phone} cannot be checked: ${name}'s entry lists no phone numbers.`, evidence: phone});
         }
       }
       for (const asked of found.requests) {
@@ -185,7 +197,8 @@ export class Checker {
   }
 
   /**
-   * Pick the verdict. A company's own word (its published facts) outranks patterns.
+   * Pick the verdict. A company's own word (its published facts) outranks patterns. A match
+   * needs every contact compared and no other sign at all: no request, no urgency.
    *
    * :param entry: The claimed company's entry, or undefined.
    * :param contradictions: Contacts or requests that contradict its facts.
@@ -198,7 +211,7 @@ export class Checker {
       // Only a company's own desk can say what is not from it.
       return entry.trust === "published" ? "not_from" : "warning";
     }
-    if (entry && compared) {
+    if (entry && compared && !signs) {
       return "matches";
     }
     return signs ? "warning" : "cannot_tell";
@@ -231,9 +244,18 @@ export class Checker {
    * :return: The findings; each link is {raw, host} and each request {request, evidence}.
    */
   static extract(text) {
+    // Full links anywhere, even glued to a word ("here:https://…"); bare domains word by word.
+    const candidates = [];
+    for (const match of text.matchAll(/https?:\/\/[^\s<>"'\])]+/gi)) {
+      candidates.push({index: match.index, raw: match[0].replace(/[.,;:!?]+$/, "")});
+    }
+    for (const match of text.matchAll(/\S+/g)) {
+      if (!match[0].includes("://")) {
+        candidates.push({index: match.index, raw: match[0].replace(/^[("'<[]+|[)"'>\].,;:!?]+$/g, "")});
+      }
+    }
     const links = [];
-    for (const word of text.split(/\s+/)) {
-      const raw = word.replace(/^[("'<[]+|[)"'>\].,;:!?]+$/g, "");
+    for (const {raw} of candidates.sort((a, b) => a.index - b.index)) {
       const host = Checker.hostOf(raw);
       if (host && !links.some((link) => link.host === host)) {
         links.push({raw: raw, host: host});
@@ -242,15 +264,20 @@ export class Checker {
     const phones = [];
     for (const match of text.matchAll(/(?<![\w+])\+?\d[\d ().-]{7,18}\d(?!\w)/g)) {
       const digits = match[0].replace(/\D/g, "").length;
-      if (digits >= 9 && digits <= 15) {
+      // Dates such as 05.12.2026 and times such as 10:00 are not numbers to call.
+      const dated = /^\d{1,4}[./-]\d{1,2}[./-]\d{2,4}/.test(match[0]) || text[match.index + match[0].length] === ":";
+      if (digits >= 9 && digits <= 15 && !dated) {
         phones.push(match[0]);
       }
     }
     const requests = [];
     for (const request of Checker.REQUESTS) {
-      const match = request.pattern.exec(text);
-      if (match) {
-        requests.push({request: request, evidence: match[0]});
+      for (const match of text.matchAll(new RegExp(request.pattern, "gi"))) {
+        // The clause before the match: a full stop or comma inside a number does not end it.
+        if (!Checker.NEGATION.test(text.slice(0, match.index).split(/[.,;:!?](?!\d)|\n/).pop())) {
+          requests.push({request: request, evidence: match[0]});
+          break;
+        }
       }
     }
     return {
@@ -271,17 +298,23 @@ export class Checker {
   static hostOf(word) {
     if (/^https?:\/\//i.test(word)) {
       try {
-        return new URL(word).hostname.toLowerCase();
+        return new URL(word).hostname;
       } catch {
         return "";
       }
     }
-    // shortcut: a bare domain needs a lowercase top-level name, so "hold.Pay" is not a link; a lowercase typo such as "now.see" still is.
-    const bare = /^(?:[^\s@]+@)?((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24})(?:[/:?#]\S*)?$/i.exec(word);
-    if (!bare || !/^[a-z]+$/.test(bare[1].split(".").pop())) {
+    // Any case and any script: new URL lowercases the host and writes other scripts as punycode (xn--).
+    const bare = /^(?:[^\s@]+@)?((?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+\p{L}{2,24})(?:[/:?#]\S*)?$/u.exec(word);
+    const tld = bare ? bare[1].split(".").pop() : "";
+    // shortcut: a top-level name in mixed case, such as "hold.Pay" or "EUR.Thanks", is a missing space after a full stop, not a link; a typo such as "now.see" still reads as one.
+    if (!bare || (tld !== tld.toLowerCase() && tld !== tld.toUpperCase())) {
       return "";
     }
-    return bare[1].toLowerCase();
+    try {
+      return new URL(`http://${bare[1]}`).hostname;
+    } catch {
+      return "";
+    }
   }
 
   /**
@@ -297,7 +330,8 @@ export class Checker {
     let first = null;
     for (const entry of entries) {
       for (const name of Checker.namesOf(entry)) {
-        const match = new RegExp(`(?<![\\w])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w])`, "i").exec(text);
+        // A curated brand's name only in its own case, so "follow-ups" does not name UPS.
+        const match = new RegExp(`(?<![\\w])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w])`, entry.trust === "published" ? "i" : "").exec(text);
         if (match && (!first || match.index < first.index)) {
           first = {entry: entry, how: "the message names it", index: match.index};
         }
@@ -334,17 +368,21 @@ export class Checker {
     }
     const labels = host.split(".").slice(0, -1);
     // The top-level name is left out, so "prize.example" does not imitate example.com.
-    const squashedHost = Checker.squash(labels.join(""));
     const tokens = labels.flatMap((label) => label.split("-")).map(Checker.squash);
+    // Each label from its start and from after each hyphen, so "purchase" does not imitate "chase".
+    const starts = labels.flatMap((label) => label.split("-").map((part, index, parts) => Checker.squash(parts.slice(index).join(""))));
+    const own = Rdap.registeredDomain(host).split(".")[0];
     for (const entry of entries) {
       for (const domain of entry.facts.domains || []) {
-        const brand = Checker.squash(domain.replace(/^www\./, "").split(".")[0]);
-        if (brand.length < 3) {
+        const label = domain.replace(/^www\./, "").split(".")[0];
+        const brand = Checker.squash(label);
+        // A curated list is not complete: the brand's own name under another ending, such as dhl.de, is only unlisted.
+        if (brand.length < 3 || (entry.trust !== "published" && own === label && !Rdap.hostingService(host))) {
           continue;
         }
         // Short brands only as a whole word, so "groups" does not imitate "ups".
-        const long = brand.length >= 5 && (squashedHost.includes(brand)
-          || labels.some((label) => Checker.distance(Checker.squash(label), brand) === 1));
+        const long = brand.length >= 5 && (starts.some((start) => start.startsWith(brand))
+          || labels.some((part) => Checker.distance(Checker.squash(part), brand) === 1));
         if (tokens.includes(brand) || long) {
           return {entry: entry, domain: domain};
         }
