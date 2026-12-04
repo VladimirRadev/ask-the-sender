@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "savings_desk",
+      "front_man": "savings_desk_agent",
+      "aliases": [
+        "savings_desk",
+        "savings_desk_agent"
+      ],
+      "url": "savings_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

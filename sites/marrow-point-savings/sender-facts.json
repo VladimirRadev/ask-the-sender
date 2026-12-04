@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "organisation": "Marrow Point Savings (fictional demo company)",
+  "domains": ["marrow-point-savings.github.io"],
+  "sms_sender_ids": ["MPSAVINGS"],
+  "phone_numbers": ["+447700900456"],
+  "never_asks": ["PIN, password or one-time code", "card number or card security code", "moving money to a 'safe account'", "signing in through a link in a text message", "installing an app to protect your account"],
+  "desk": "https://marrow-point-savings.github.io/savings_desk",
+  "report": "https://marrow-point-savings.github.io/report.html"
+}
