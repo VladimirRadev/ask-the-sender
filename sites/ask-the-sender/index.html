@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ask the Sender: is this message really from that company?</title>
+    <meta name="description" content="Paste a text or email that claims to be from a courier or a bank. Code checks it against the company's own published contacts, and the assistant can ask the company's own Sender Desk.">
+    <!-- No favicon request, so the browser console stays empty. -->
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/page.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#message">Skip to the message box</a>
+    <header class="site-header">
+      <h1>Ask the Sender</h1>
+      <p>Got a text from your "bank" or "courier"? Check it here before you tap anything, and ask the company itself.</p>
+    </header>
+    <main>
+      <section id="checker" class="checker" aria-labelledby="checker-heading">
+        <h2 id="checker-heading">Check a message</h2>
+        <form id="check-form" novalidate>
+          <label for="message">Paste the message you received</label>
+          <p id="message-hint" class="hint">Check runs on this page only: the message is not sent anywhere. It never says a message is safe.</p>
+          <textarea id="message" name="message" rows="6" maxlength="5000" aria-describedby="message-hint"></textarea>
+          <p id="message-error" class="error" role="alert" hidden>Paste a message first.</p>
+          <div class="actions">
+            <button type="submit" id="check-button">Check</button>
+          </div>
+          <div class="samples" role="group" aria-labelledby="samples-label">
+            <span id="samples-label">Or try a sample:</span>
+            <button type="button" id="sample-scam" class="secondary">Parcel fee text</button>
+            <button type="button" id="sample-genuine" class="secondary">Genuine parcel text</button>
+            <button type="button" id="sample-injection" class="secondary">Text with a note to AI</button>
+            <button type="button" id="sample-bank" class="secondary">Bank code text</button>
+          </div>
+        </form>
+
+        <div id="verdict" class="verdict" hidden>
+          <h3 id="verdict-label" tabindex="-1"></h3>
+          <p id="verdict-company"></p>
+          <h4>Why</h4>
+          <ul id="verdict-reasons"></ul>
+          <p id="verdict-no-reasons" hidden>The code found no links, numbers or requests it could judge.</p>
+          <div id="verdict-domains" hidden>
+            <h4>How old is the link's domain?</h4>
+            <p class="hint">Pressing a button sends that domain, and nothing else, to the public domain registry (RDAP). Scam sites are often only days old.</p>
+            <ul id="verdict-domain-list"></ul>
+          </div>
+          <p id="verdict-note" class="hint" hidden></p>
+          <p id="verdict-advice" class="advice"></p>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the assistant</h2>
+        <p>It explains the verdict in plain words, in your language, and can ask the company's own Sender Desk about the reference and the link, after you agree on a card that shows the exact question.</p>
+        <p class="assistant-note">If you use the assistant, your chat messages and the message in the box go to the AI provider you choose in the settings below. Only a reference number and a link's domain ever go to a company's desk.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still check messages above.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>Marrow Point Parcel and Marrow Point Savings are fictional demo companies in the made-up town of the open agentic web examples. Real brands in the directory list only official domains copied from each brand's own website, marked community-curated, not published by the brand.</p>
+    </footer>
+  </body>
+</html>

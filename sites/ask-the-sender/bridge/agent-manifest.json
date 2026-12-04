@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "ask_the_sender"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

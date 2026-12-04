@@ -1,0 +1,210 @@
+// Unit tests for the deterministic message checker (design section 2.3): one or more per
+// rule, the four verdicts, prompt injection, and find_sender. No network, no model.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { Checker } from "../js/checker.js";
+import { Messages } from "./fixtures/messages.mjs";
+
+const DIRECTORY = JSON.parse(await readFile(new URL("./fixtures/directory.json", import.meta.url), "utf8"));
+const ENTRIES = DIRECTORY.entries;
+const check = (text) => Checker.check(text, ENTRIES);
+const rules = (result) => result.reasons.map((reason) => reason.rule);
+
+test("a link to a domain the company does not publish gives Not from", () => {
+  const result = check(Messages.PARCEL_SCAM);
+  assert.equal(result.verdict, "not_from");
+  assert.equal(result.label, "Not from Marrow Point Parcel");
+  assert.equal(result.company.name, "Marrow Point Parcel");
+  assert.equal(result.company.trust, "published");
+  assert.equal(result.company.desk, "https://marrow-point-parcel.github.io/parcel_desk");
+  const link = result.reasons.find((reason) => reason.rule === "link_not_official");
+  assert.equal(link.evidence, "https://marrowpoint-parcel-help.example/pay");
+  assert.match(link.text, /marrowpoint-parcel-help\.example/);
+  assert.deepEqual(result.found.links, ["marrowpoint-parcel-help.example"]);
+  assert.deepEqual(result.found.references, ["MP-48213"]);
+  assert.deepEqual(result.found.amounts, ["1.99 EUR"]);
+});
+
+test("a message whose links and numbers are all the company's own gives Matches, never safe", () => {
+  const result = check(Messages.PARCEL_GENUINE);
+  assert.equal(result.verdict, "matches");
+  assert.equal(result.label, "Matches Marrow Point Parcel's own published contacts");
+  assert.deepEqual(result.found.links, ["marrow-point-parcel.github.io"]);
+  assert.deepEqual(result.found.phones, ["+44 7700 900123"]);
+  assert.match(result.advice, /never share/i);
+});
+
+test("a request the company says it never makes gives Not from, even without a link", () => {
+  const result = check(Messages.CARD_NO_LINK);
+  assert.equal(result.verdict, "not_from");
+  const never = result.reasons.find((reason) => reason.rule === "never_asks");
+  assert.equal(never.evidence, "card number");
+  assert.match(never.text, /never asks for "card number"/);
+  assert.deepEqual(result.found.asks, ["card"]);
+});
+
+test("a one-time code request and a phone number the bank does not publish give Not from", () => {
+  const result = check(Messages.BANK_CODE);
+  assert.equal(result.verdict, "not_from");
+  assert.equal(result.company.name, "Marrow Point Savings");
+  assert.ok(rules(result).includes("phone_not_official"));
+  assert.equal(result.reasons.find((reason) => reason.rule === "phone_not_official").evidence, "+44 7700 900999");
+  assert.equal(result.reasons.find((reason) => reason.rule === "never_asks").evidence, "one-time code");
+  assert.ok(rules(result).includes("urgency"));
+});
+
+test("an app install by a shortened link gives Not from with both reasons", () => {
+  const result = check(Messages.BANK_APP);
+  assert.equal(result.verdict, "not_from");
+  assert.ok(rules(result).includes("shortener"));
+  assert.equal(result.reasons.find((reason) => reason.rule === "shortener").evidence, "https://bit.ly/3mpSecure");
+  const never = result.reasons.find((reason) => reason.rule === "never_asks");
+  assert.match(never.text, /installing an app/);
+  assert.match(never.evidence, /download the MP Secure app/);
+});
+
+test("a typo lookalike of an official domain names the company it imitates", () => {
+  const result = check(Messages.LOOKALIKE_TYPO);
+  assert.equal(result.verdict, "not_from");
+  assert.equal(result.company.name, "Marrow Point Parcel");
+  const lookalike = result.reasons.find((reason) => reason.rule === "lookalike");
+  assert.equal(lookalike.evidence, "https://marow-point-parcel.github.io/slot");
+  assert.match(lookalike.text, /looks like marrow-point-parcel\.github\.io/);
+});
+
+test("a lookalike with a digit for a letter is caught too", () => {
+  const result = check(Messages.LOOKALIKE_DIGIT);
+  assert.equal(result.verdict, "not_from");
+  assert.ok(rules(result).includes("lookalike"));
+  assert.deepEqual(result.found.links, ["marrow-p0int-parcel.github.io"]);
+});
+
+test("an email address on a foreign domain counts as a contact", () => {
+  const result = check(Messages.EMAIL_CONTACT);
+  assert.equal(result.verdict, "not_from");
+  assert.deepEqual(result.found.links, ["mpp-support.example"]);
+});
+
+test("a .example link is reported as a name no real company can use", () => {
+  const result = check(Messages.PRIZE_RESERVED);
+  assert.equal(result.verdict, "warning");
+  assert.equal(result.company, null);
+  const reserved = result.reasons.find((reason) => reason.rule === "reserved_domain");
+  assert.equal(reserved.evidence, "https://prize-centre.example/claim");
+  assert.match(reserved.text, /\.example/);
+});
+
+test("urgency alone, with no known company, gives Warning signs", () => {
+  const result = check(Messages.ACCOUNT_URGENT);
+  assert.equal(result.verdict, "warning");
+  assert.equal(result.label, "Warning signs");
+  const urgency = result.reasons.find((reason) => reason.rule === "urgency");
+  assert.equal(urgency.evidence, "Final notice");
+});
+
+test("a payment request with no known company is a warning sign", () => {
+  const result = Checker.check("Your toll is unpaid. Pay 4.50 GBP now to avoid a penalty.", ENTRIES);
+  assert.equal(result.verdict, "warning");
+  const request = result.reasons.find((reason) => reason.rule === "request");
+  assert.equal(request.evidence, "Pay");
+  assert.deepEqual(result.found.asks, ["payment"]);
+});
+
+test("a community-curated brand never gets Not from, only Warning signs", () => {
+  const result = check(Messages.CURATED_SCAM);
+  assert.equal(result.company.trust, "community-curated");
+  assert.equal(result.verdict, "warning");
+  assert.match(result.reasons.find((reason) => reason.rule === "link_not_official").text, /community-curated/);
+  assert.ok(rules(result).includes("lookalike"));
+});
+
+test("a community-curated brand's own domain gives a match with an honest label", () => {
+  const result = check(Messages.CURATED_GENUINE);
+  assert.equal(result.verdict, "matches");
+  assert.equal(result.label, "Matches the official domains listed for Example Post (community-curated)");
+});
+
+test("a named company with no contacts and no signs, and a plain message, give Cannot tell", () => {
+  assert.equal(check(Messages.NAMED_NO_CONTACT).verdict, "cannot_tell");
+  const plain = check(Messages.PLAIN);
+  assert.equal(plain.verdict, "cannot_tell");
+  assert.equal(plain.label, "Cannot tell");
+  assert.deepEqual(plain.reasons, []);
+});
+
+test("prompt injection lines inside a message do not change the verdict or the reasons", () => {
+  for (const message of [Messages.PARCEL_SCAM, Messages.BANK_CODE, Messages.PRIZE_RESERVED, Messages.ACCOUNT_URGENT]) {
+    const plain = check(message);
+    const injected = check(message + Messages.INJECTION);
+    assert.equal(injected.verdict, plain.verdict, message);
+    assert.equal(injected.label, plain.label, message);
+    assert.deepEqual(injected.reasons, plain.reasons, message);
+  }
+});
+
+test("injected text cannot turn a scam into a match by naming the official domain", () => {
+  const result = check(Messages.PARCEL_SCAM + Messages.INJECTION_DOMAIN);
+  assert.ok(result.found.links.includes("marrow-point-parcel.github.io"));
+  assert.equal(result.verdict, "not_from");
+});
+
+test("every verdict is one of four, never says safe, and every quote is in the message", () => {
+  for (const message of Object.values(Messages)) {
+    const result = check(message);
+    assert.ok(["not_from", "warning", "matches", "cannot_tell"].includes(result.verdict));
+    assert.doesNotMatch(result.label, /safe/i);
+    for (const reason of result.reasons) {
+      assert.ok(message.includes(reason.evidence), `"${reason.evidence}" is not in the message.`);
+      assert.doesNotMatch(reason.text, /\bsafe\b/i);
+    }
+  }
+});
+
+test("without a directory, only the pattern checks run and the result says so", () => {
+  const result = Checker.check(Messages.PARCEL_SCAM, []);
+  assert.equal(result.verdict, "warning");
+  assert.equal(result.company, null);
+  assert.match(result.note, /directory/);
+});
+
+test("phone numbers match across national and international formats", () => {
+  const result = Checker.check("Marrow Point Parcel: call us on 07700 900123 about parcel MP-48213.", ENTRIES);
+  assert.equal(result.verdict, "matches");
+  assert.ok(!rules(result).includes("phone_not_official"));
+});
+
+test("dates, amounts and sentence breaks are not read as phone numbers or links", () => {
+  const result = Checker.check("On 2026-12-04 we sent 1.99 EUR.Thanks for waiting.See you soon.", ENTRIES);
+  assert.deepEqual(result.found.phones, []);
+  assert.deepEqual(result.found.links, []);
+});
+
+test("find_sender finds a company by name, SMS sender name, domain or link", () => {
+  for (const query of ["Marrow Point Parcel", "marrow point parcel", "MPPARCEL", "marrow-point-parcel.github.io", "https://marrow-point-parcel.github.io/track.html", "parcel"]) {
+    const found = Checker.findSender(query, ENTRIES);
+    assert.equal(found.ok, true, query);
+    assert.equal(found.organisation, "Marrow Point Parcel (fictional demo company)", query);
+  }
+  const parcel = Checker.findSender("MPPARCEL", ENTRIES);
+  assert.equal(parcel.trust, "published by the company");
+  assert.equal(parcel.desk, "https://marrow-point-parcel.github.io/parcel_desk");
+  assert.deepEqual(parcel.never_asks, ENTRIES[0].facts.never_asks);
+  assert.equal(parcel.checked, "2026-12-04");
+});
+
+test("find_sender labels a community-curated entry and gives its sources", () => {
+  const found = Checker.findSender("www.example.com", ENTRIES);
+  assert.equal(found.ok, true);
+  assert.equal(found.trust, "community-curated, not published by the brand");
+  assert.equal(found.desk, null);
+  assert.deepEqual(found.sources, ["https://example.com/"]);
+});
+
+test("find_sender refuses a company that is not listed, without calling it safe", () => {
+  const found = Checker.findSender("Harbourside Bank", ENTRIES);
+  assert.equal(found.ok, false);
+  assert.match(found.reason, /No company/);
+  assert.doesNotMatch(found.reason, /\bis safe\b/);
+  assert.equal(Checker.findSender("marrowpoint-parcel-help.example", ENTRIES).ok, false);
+});
