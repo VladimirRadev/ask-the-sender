@@ -37,7 +37,7 @@ test("Check shows the verdict, the company, quoted reasons and the advice, then 
   assert.equal(page.verdict.className, "verdict verdict-not_from");
   assert.equal(page.label.textContent, "Not from Marrow Point Parcel");
   assert.equal(page.label.focused, true);
-  assert.match(page.company.textContent, /Marrow Point Parcel/);
+  assert.match(page.company.textContent, /claims to be from Marrow Point Parcel, because the message names it\./);
   assert.match(page.company.textContent, /Sender Desk/);
   assert.ok(page.reasons.children.length >= 4);
   const quotes = page.reasons.children.map((item) => item.children[1].textContent);

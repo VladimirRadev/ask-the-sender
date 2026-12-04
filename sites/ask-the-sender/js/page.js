@@ -115,7 +115,7 @@ export class App {
     if (company) {
       const trust = company.trust === "published" ? "its own Sender Desk" : "official domains listed by the community, not by the brand";
       const desk = company.desk ? " It has a Sender Desk: the assistant below can ask it, after you agree." : "";
-      this.company.textContent = `The message claims to be from ${company.name} (found by ${company.found_by}). Its facts come from ${trust}.${desk}`;
+      this.company.textContent = `The message claims to be from ${company.name}, because ${company.found_by}. Its facts come from ${trust}.${desk}`;
     } else {
       this.company.textContent = "The message names no company in the Sender Desk directory.";
     }

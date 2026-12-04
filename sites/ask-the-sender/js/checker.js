@@ -289,7 +289,7 @@ export class Checker {
       for (const name of Checker.namesOf(entry)) {
         const match = new RegExp(`(?<![\\w])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w])`, "i").exec(text);
         if (match && (!first || match.index < first.index)) {
-          first = {entry: entry, how: "named in the message", index: match.index};
+          first = {entry: entry, how: "the message names it", index: match.index};
         }
       }
     }
@@ -299,13 +299,13 @@ export class Checker {
     for (const link of links) {
       const owner = entries.find((entry) => Checker.isOfficial(entry.facts.domains || [], link.host));
       if (owner) {
-        return {entry: owner, how: "a link to its domain"};
+        return {entry: owner, how: "a link goes to its domain"};
       }
     }
     for (const link of links) {
       const imitated = Checker.lookalike(link.host, entries);
       if (imitated) {
-        return {entry: imitated.entry, how: "a link that imitates its domain"};
+        return {entry: imitated.entry, how: "a link imitates its domain"};
       }
     }
     return null;
