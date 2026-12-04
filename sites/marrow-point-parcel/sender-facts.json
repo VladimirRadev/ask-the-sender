@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "organisation": "Marrow Point Parcel (fictional demo company)",
+  "domains": ["marrow-point-parcel.github.io"],
+  "sms_sender_ids": ["MPPARCEL"],
+  "phone_numbers": ["+447700900123"],
+  "never_asks": ["payment by a link in a text message", "card number", "PIN or one-time code", "installing an app"],
+  "desk": "https://marrow-point-parcel.github.io/parcel_desk",
+  "report": "https://marrow-point-parcel.github.io/report.html"
+}

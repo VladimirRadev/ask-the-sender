@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sender Desk · Example Sender</title>
+  <meta name="description" content="Is that message really from Example Sender? Check our official websites, SMS sender names and phone numbers, and ask our Sender Desk.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/desk-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <p class="brand" data-fact="organisation">Example Sender</p>
+    <h1>Sender Desk: is that message really from us?</h1>
+    <p>Check a link, phone number or SMS sender name against the facts we publish on our own website, or ask our assistant.</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">How to tell it is really us</h2>
+      <dl class="facts">
+        <dt>Our websites</dt>
+        <dd><ul id="facts-domains"></ul></dd>
+        <dt>Our text messages come from</dt>
+        <dd><ul id="facts-sms"></ul></dd>
+        <dt>We call and text only from</dt>
+        <dd><ul id="facts-phones"></ul></dd>
+      </dl>
+      <h3>We never ask you for</h3>
+      <ul id="facts-never"></ul>
+      <p>Got a message that uses our name but fails these checks? <a href="report.html">Report it</a>.</p>
+      <noscript><p>These facts are also in <a href="sender-facts.json">sender-facts.json</a>.</p></noscript>
+    </section>
+
+    <section class="card" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Check a link, number or sender name</h2>
+      <form id="contact-form">
+        <label for="contact-value">Paste one link, phone number or SMS sender name from the message</label>
+        <div class="row">
+          <input id="contact-value" name="value" maxlength="200" autocomplete="off" required>
+          <button type="submit">Check</button>
+        </div>
+      </form>
+      <p id="contact-result" class="result" role="status"></p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the Sender Desk</h2>
+      <p>Paste the details of a message, and the desk checks them against our published facts. Other agentic websites can ask it the same questions for their visitors.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. The desk only reads public facts and changes nothing.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the checks above.</p>
+      <div id="agent-app" data-greeting="I am the Sender Desk. Give me a link, phone number or SMS sender name from a message, and I will check it against our own published facts.">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Example Sender is a fictional demo company. Its phone number is from the UK range reserved for fiction.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "sender_desk",
+      "front_man": "sender_desk_agent",
+      "aliases": [
+        "sender_desk",
+        "sender_desk_agent"
+      ],
+      "url": "sender_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

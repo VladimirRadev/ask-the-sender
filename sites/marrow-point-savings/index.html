@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marrow Point Savings · Check a notice and our messages</title>
+  <meta name="description" content="Marrow Point Savings, a fictional demo bank. Check a security notice code, check whether a message really comes from us, and ask our Sender Desk.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/desk-page.js"></script>
+  <script type="module" src="js/page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <p class="demo-banner">Fictional demo bank for the Ask the Sender project. No real accounts, money or people.</p>
+  <header class="site-header">
+    <p class="brand"><span aria-hidden="true">&#9670;</span> Marrow Point Savings</p>
+    <h1>Savings for Marrow Point since the harbour was built</h1>
+    <p>Every text and letter we send carries a notice code. Check it here, and check whether a text, call or link that uses our name really comes from us.</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="notice-heading">
+      <h2 id="notice-heading">Check a notice code</h2>
+      <form id="notice-form">
+        <label for="notice-code">Notice code from the text or letter</label>
+        <div class="row">
+          <input id="notice-code" name="code" maxlength="40" placeholder="SN-204871" autocomplete="off" required>
+          <button type="submit">Check</button>
+        </div>
+      </form>
+      <p id="notice-result" class="result" role="status"></p>
+      <p class="hint">A code names the kind of notice, not you. It never shows accounts or balances.</p>
+    </section>
+
+    <section class="card" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">How to tell it is really us</h2>
+      <dl class="facts">
+        <dt>Our website</dt>
+        <dd><ul id="facts-domains"></ul></dd>
+        <dt>Our text messages come from</dt>
+        <dd><ul id="facts-sms"></ul></dd>
+        <dt>We call and text only from</dt>
+        <dd><ul id="facts-phones"></ul></dd>
+      </dl>
+      <h3>We never ask you for</h3>
+      <ul id="facts-never"></ul>
+      <p>Got a message that uses our name but fails these checks? <a href="report.html">Report it</a>.</p>
+      <noscript><p>These facts are also in <a href="sender-facts.json">sender-facts.json</a>.</p></noscript>
+    </section>
+
+    <section class="card" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Check a link, number or sender name</h2>
+      <form id="contact-form">
+        <label for="contact-value">Paste one link, phone number or SMS sender name from the message</label>
+        <div class="row">
+          <input id="contact-value" name="value" maxlength="200" placeholder="https://..." autocomplete="off" required>
+          <button type="submit">Check</button>
+        </div>
+      </form>
+      <p id="contact-result" class="result" role="status"></p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask our Sender Desk</h2>
+      <p>Paste the details of a message that claims to be from us. The desk checks the notice code, links, phone numbers and sender names against our own published facts. Other agentic websites, such as Ask the Sender, can ask it the same questions for their visitors.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. The desk only reads public facts and changes nothing. Never type a password, PIN or card number here.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the checks above.</p>
+      <div id="agent-app" data-greeting="I am Marrow Point Savings' Sender Desk. Give me a notice code, link, phone number or SMS sender name from a message, and I will check it against our own published facts.">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Marrow Point Savings is a fictional demo company in the made-up town of Marrow Point. Its phone number is from the UK range reserved for fiction.</p>
+  </footer>
+</body>
+</html>
