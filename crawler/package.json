@@ -1,0 +1,11 @@
+{
+  "name": "ask-the-sender-crawler",
+  "private": true,
+  "type": "module",
+  "description": "Sender Desk validator, nightly directory crawl and directory-to-network compile for Ask the Sender.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "crawl": "node crawl.mjs",
+    "compile": "node compile.mjs"
+  }
+}

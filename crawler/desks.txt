@@ -1,0 +1,4 @@
+# Reviewed Sender Desks, one network URL per line. A company asks to be listed by a pull request.
+# These are the production origins of the two fictional demo desks (design section 3.1).
+https://marrow-point-parcel.github.io/parcel_desk
+https://marrow-point-savings.github.io/savings_desk
