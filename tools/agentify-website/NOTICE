@@ -1,0 +1,21 @@
+agentify-website tools, vendored from cognizant-ai-labs/agentic-web
+
+Source: https://github.com/cognizant-ai-labs/agentic-web
+Commit: c670081c4b15610d68901e3ff648e5ae03ad7e6f (4 Dec 2026)
+License: Apache License 2.0, see LICENSE in this folder.
+
+Every file in this folder except this NOTICE is copied unchanged from the source
+repository; the folders keep the source layout, so the scripts find ../runtime/:
+
+  scripts/check_partner.mjs   <- skills/agentify-website/scripts/check_partner.mjs
+  scripts/build_network.mjs   <- skills/agentify-website/scripts/build_network.mjs
+  scripts/serve_site.mjs      <- skills/agentify-website/scripts/serve_site.mjs
+  templates/network.hocon     <- skills/agentify-website/templates/network.hocon
+  runtime/                    <- skills/agentify-website/runtime/ (whole folder)
+  LICENSE                     <- LICENSE
+
+The source files carry no per-file license header. runtime/ is itself a copy of the
+nsdeploy browser runtime (Apache 2.0); runtime/README.md and runtime/LICENSE.txt
+describe its origin and the edits made upstream.
+
+Ask the Sender's crawler (../../crawler/) imports these scripts and does not modify them.
