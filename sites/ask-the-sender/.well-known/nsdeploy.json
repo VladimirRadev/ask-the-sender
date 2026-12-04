@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ask_the_sender",
+      "front_man": "sender_check_desk",
+      "aliases": [
+        "ask_the_sender",
+        "sender_check_desk"
+      ],
+      "url": "ask_the_sender"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
