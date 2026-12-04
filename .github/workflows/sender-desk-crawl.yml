@@ -1,0 +1,82 @@
+# Nightly Sender Desk crawl (design section 5).
+#
+# The crawl job checks every desk in crawler/desks.txt and every site of the official list
+# whose manifest declares sender_facts, against rules V1-V14, rebuilds directory.json and
+# compiles the published desks into the Ask the Sender network. It only reads crawled files
+# as data (JSON and HOCON text); it never runs code from a crawled site, and it holds no
+# token that can write. The commit job, which can write, runs none of the crawl: it applies
+# the crawl job's patch to sites/ask-the-sender/ and pushes it, only when something changed.
+
+name: Sender Desk crawl
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sender-desk-crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Unit tests
+        run: npm test --prefix crawler
+      - name: Crawl the listed and discovered desks
+        run: node crawler/crawl.mjs --discover https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/docs/agentic_websites.md
+      - name: Compile the published desks into the network
+        run: node tools/compile_directory.mjs
+      - name: Make a patch of what changed
+        id: diff
+        run: |
+          if git diff --quiet -- sites/ask-the-sender; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --stat -- sites/ask-the-sender
+            git diff --binary -- sites/ask-the-sender > "$RUNNER_TEMP/crawl.patch"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crawl-patch
+          path: ${{ runner.temp }}/crawl.patch
+          retention-days: 7
+
+  commit:
+    needs: crawl
+    if: needs.crawl.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: crawl-patch
+          path: ${{ runner.temp }}
+      - name: Commit and push the updated directory
+        run: |
+          git apply --index "$RUNNER_TEMP/crawl.patch"
+          if git diff --cached --name-only | grep -v '^sites/ask-the-sender/'; then
+            echo "The patch touches files outside sites/ask-the-sender/." >&2
+            exit 1
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update the Sender Desk directory" -m "Nightly crawl, run ${GITHUB_RUN_ID}."
+          git push
