@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sender Desk kit: Ask the Sender</title>
+    <meta name="description" content="One folder for your own website that lets anyone check whether a text, call or link that uses your company's name really comes from you.">
+    <!-- No favicon request, so the browser console stays empty. -->
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#download">Skip to the download</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Ask the Sender pages">
+        <a href="./">Check a message</a>
+        <a href="directory.html">Directory</a>
+        <a href="kit.html" aria-current="page">Sender Desk kit</a>
+      </nav>
+      <h1>Sender Desk kit</h1>
+      <p>Let anyone check whether a text, call or link that uses your company's name really comes from you.</p>
+    </header>
+    <main>
+      <section id="download" class="panel" aria-labelledby="download-heading">
+        <h2 id="download-heading">Download</h2>
+        <p>A Sender Desk is one folder of static files on your own website. Your own domain proves that the facts are yours. There is no server, no central registry and no API key: the desk's agent runs in the visitor's browser, following the open agentic web specification.</p>
+        <ul>
+          <li><a href="https://github.com/VladimirRadev/ask-the-sender/tree/main/kit/sender-desk">Open the kit folder on GitHub</a> (kit/sender-desk, with its README of steps)</li>
+          <li><a href="https://github.com/VladimirRadev/ask-the-sender/archive/refs/heads/main.zip">Download the repository as a ZIP file</a> (the kit is the folder kit/sender-desk inside it)</li>
+        </ul>
+        <p class="hint">MIT license. The browser runtime you copy into the desk is the official one from cognizant-ai-labs/agentic-web, under the Apache-2.0 license.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="contents-heading">
+        <h2 id="contents-heading">What is in the kit</h2>
+        <ul>
+          <li><strong>template/</strong>: a complete desk to copy into your site, with its page, its "report a message" page, its agent network and Node tests that need no AI key.</li>
+          <li><strong>template/sender-facts.json</strong>: your facts, the only file with your domains and the desk's address.</li>
+          <li><strong>template/.well-known/sender-desk.json</strong>: the proof that you control each extra domain you list.</li>
+          <li><strong>sender-facts.schema.json</strong> and <strong>validate.mjs</strong>: the format, and a check of a desk folder against it and against the domain proof.</li>
+        </ul>
+        <p>Your facts file looks like this (the fictional demo courier's):</p>
+        <pre><code>{
+  "version": 1,
+  "organisation": "Marrow Point Parcel (fictional demo company)",
+  "domains": ["marrow-point-parcel.github.io"],
+  "sms_sender_ids": ["MPPARCEL"],
+  "phone_numbers": ["+447700900123"],
+  "never_asks": ["payment by a link in a text message", "card number", "PIN or one-time code", "installing an app"],
+  "desk": "https://marrow-point-parcel.github.io/parcel_desk",
+  "report": "https://marrow-point-parcel.github.io/report.html"
+}</code></pre>
+      </section>
+
+      <section class="panel" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">The steps, in short</h2>
+        <ol>
+          <li>Copy the template folder into your site, and the official browser runtime into it, unchanged.</li>
+          <li>Write your facts in sender-facts.json: every domain you send links from, your SMS sender names, your phone numbers in international form, such as +447700900123, what you never ask for, the desk's address and your report page.</li>
+          <li>For each listed domain other than the desk's own, serve /.well-known/sender-desk.json naming the same desk. This stops a fake desk from claiming your domains.</li>
+          <li>Put your name in the page, the agent network and the manifest. Add your own read checks if you like, such as a tracking-number check; they must return only what your public page shows.</li>
+          <li>Build and check with the official build_network.mjs, the kit's tests and validate.mjs, then host the folder on https.</li>
+          <li>Ask for your desk to be added to the Ask the Sender directory by a pull request to desks.txt. A site already on the official list of agentic websites is found by the sender_facts line in its manifest. The nightly crawl checks the desk before it lists it.</li>
+        </ol>
+        <p>The kit's README gives every command.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="limits-heading">
+        <h2 id="limits-heading">What a desk does not do</h2>
+        <ul>
+          <li>It never says a message is safe. It says only whether the message's details match your published facts, and what you never ask for.</li>
+          <li>It keeps nothing, because there is no server, and it sees only what a visitor or a calling assistant sends it.</li>
+          <li>Its checks are exact: keep sender-facts.json current when you add a domain, a number or a sender name.</li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>Marrow Point Parcel and Marrow Point Savings are fictional demo companies in the made-up town of the open agentic web examples. Real brands in the directory list only official domains copied from each brand's own website, marked community-curated, not published by the brand.</p>
+    </footer>
+  </body>
+</html>

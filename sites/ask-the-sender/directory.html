@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sender Desk directory: Ask the Sender</title>
+    <meta name="description" content="The companies Ask the Sender knows: desks published by the companies themselves, and real brands' official domains curated by the community.">
+    <!-- No favicon request, so the browser console stays empty. -->
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/directory-page.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#directory">Skip to the directory</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Ask the Sender pages">
+        <a href="./">Check a message</a>
+        <a href="directory.html" aria-current="page">Directory</a>
+        <a href="kit.html">Sender Desk kit</a>
+      </nav>
+      <h1>Sender Desk directory</h1>
+      <p>The companies the checker knows, and where their facts come from.</p>
+    </header>
+    <main>
+      <section id="directory" class="panel" aria-labelledby="directory-heading">
+        <h2 id="directory-heading">Companies</h2>
+        <p>There are two kinds of entry:</p>
+        <ul>
+          <li><strong>Published by the company:</strong> the company runs its own Sender Desk on its own website, and the desk passed every check of the nightly crawl on the date shown. The assistant can ask it, after you agree.</li>
+          <li><strong>Community-curated, not published by the brand:</strong> official web domains copied from each brand's own website, with the page they were copied from. The brand did not publish or endorse them, and the lists are not complete.</li>
+        </ul>
+        <p id="directory-status" role="status">Loading the directory…</p>
+        <noscript><p>This list needs JavaScript. The same data is in <a href="data/directory.json">data/directory.json</a>.</p></noscript>
+        <ul id="directory-list" class="directory-list" hidden></ul>
+      </section>
+
+      <section id="add" class="panel" aria-labelledby="add-heading">
+        <h2 id="add-heading">Add your company</h2>
+        <p>Any company can publish its own Sender Desk: one folder of static files on its own website, with its official domains, SMS sender names, phone numbers and what it never asks for by message. Its own domain proves the facts are its own, so no central registry decides who is real.</p>
+        <p><a href="kit.html">Get the Sender Desk kit</a></p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>Marrow Point Parcel and Marrow Point Savings are fictional demo companies in the made-up town of the open agentic web examples. Real brands in the directory list only official domains copied from each brand's own website, marked community-curated, not published by the brand.</p>
+    </footer>
+  </body>
+</html>
