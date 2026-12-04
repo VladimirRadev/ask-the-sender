@@ -11,6 +11,7 @@ repository; the folders keep the source layout, so the scripts find ../runtime/:
   scripts/build_network.mjs   <- skills/agentify-website/scripts/build_network.mjs
   scripts/serve_site.mjs      <- skills/agentify-website/scripts/serve_site.mjs
   templates/network.hocon     <- skills/agentify-website/templates/network.hocon
+  templates/bridge/action-bridge.html <- skills/agentify-website/templates/bridge/action-bridge.html
   runtime/                    <- skills/agentify-website/runtime/ (whole folder)
   LICENSE                     <- LICENSE
 
@@ -18,4 +19,5 @@ The source files carry no per-file license header. runtime/ is itself a copy of 
 nsdeploy browser runtime (Apache 2.0); runtime/README.md and runtime/LICENSE.txt
 describe its origin and the edits made upstream.
 
-Ask the Sender's crawler (../../crawler/) imports these scripts and does not modify them.
+Ask the Sender's crawler (../../crawler/) and ../compile_directory.mjs import or run these
+scripts and do not modify them.

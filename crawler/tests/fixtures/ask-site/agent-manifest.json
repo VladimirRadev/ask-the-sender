@@ -1,0 +1,80 @@
+{
+  "brand": "Ask the Sender",
+  "networks": [
+    {
+      "name": "ask_the_sender",
+      "front_man": "sender_check_desk",
+      "hocon": "./ask_the_sender.network.json",
+      "description": "Paste a message that claims to be from a company: code checks it against the company's own published contacts, and the assistant can ask the company's own Sender Desk after you agree.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Is this text really from Marrow Point Parcel? \"Your parcel MP-48213 is on hold. Pay the 1.99 EUR redelivery fee within 24 hours: https://marrowpoint-parcel-help.example/pay\"",
+        "Which web domains and phone numbers does Marrow Point Savings use, and what does it never ask for by message?",
+        "Can you ask Marrow Point Parcel whether parcel MP-48213 exists and whether any fee is due?",
+        "A text from MPSAVINGS asks me to reply with my one-time code. Is it real?",
+        "Can you block this sender and get my money back?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://marrow-point-parcel.github.io",
+    "https://marrow-point-savings.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the Sender Desks in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ask_the_sender",
+    "front_man": "sender_check_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#13315c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ask_the_sender",
+        "front_man": "sender_check_desk",
+        "aliases": [
+          "ask_the_sender",
+          "sender_check_desk"
+        ],
+        "url": "ask_the_sender"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_message",
+      "find_sender"
+    ]
+  }
+}
