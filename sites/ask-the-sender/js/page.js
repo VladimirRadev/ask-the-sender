@@ -168,15 +168,18 @@ export class App {
 
   /**
    * Ask the public registry for a domain's age, only because the visitor pressed the button.
+   * A site on a shared hosting service is answered at once, with no registry call.
    *
    * :param host: The link's host.
-   * :param button: The button, disabled while it asks.
+   * :param button: The button, disabled while it asks the registry.
    * :param answer: Where the answer goes.
    * :return: A promise that settles once the answer is shown.
    */
   async lookUp(host, button, answer) {
-    button.disabled = true;
-    answer.textContent = "Asking the registry…";
+    if (!Rdap.hostingService(host)) {
+      button.disabled = true;
+      answer.textContent = "Asking the registry…";
+    }
     const result = await Rdap.registration(host);
     if (!result.ok) {
       answer.textContent = result.reason;

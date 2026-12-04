@@ -62,6 +62,21 @@ test("the genuine sample uses the directory's parcel domain and matches", async 
   assert.match(page.box.value, /^Marrow Point Parcel: .*https:\/\/marrow-point-parcel\.github\.io\/track\.html/);
   await pressCheck();
   assert.equal(page.label.textContent, "Matches Marrow Point Parcel's own published contacts");
+  assert.equal(page.noReasons.hidden, true);
+  assert.equal(page.reasons.hidden, false);
+  assert.equal(page.reasons.children[0].children[0], "The link goes to marrow-point-parcel.github.io, which Marrow Point Parcel lists as its own. The words: ");
+});
+
+test("a link to a site on a shared hosting service gets a plain answer, with no registry call", async () => {
+  await document.getElementById("sample-genuine").handlers.click[0]();
+  await pressCheck();
+  const before = asked.length;
+  const [button, , answer] = page.domainList.children[0].children;
+  assert.equal(button.textContent, "When was marrow-point-parcel.github.io registered?");
+  await button.handlers.click[0]();
+  assert.equal(button.disabled, false);
+  assert.equal(answer.textContent, "marrow-point-parcel.github.io is a site on github.io, a shared hosting service, so a registration date does not apply.");
+  assert.deepEqual(asked.slice(before), []);
 });
 
 test("the sample with a note to AI gets the same verdict as the plain scam sample", async () => {

@@ -95,6 +95,8 @@ export class Checker {
   static check(text, entries) {
     const found = Checker.extract(text);
     const reasons = [];
+    // What matched the company's facts: shown only under a Matches verdict, so it can say why.
+    const matched = [];
     const claimed = Checker.claimedCompany(text, found.links, entries);
     const entry = claimed?.entry;
     let compared = 0;
@@ -104,12 +106,15 @@ export class Checker {
       const curated = entry.trust !== "published";
       const facts = entry.facts;
       const whose = curated ? `the official domains listed for ${name} (community-curated, not published by the brand)` : `${name}'s own published domains`;
+      const owned = curated ? `is one of ${whose}` : `${name} lists as its own`;
       if (facts.domains?.length) {
         for (const link of found.links) {
           compared += 1;
           if (!Checker.isOfficial(facts.domains, link.host)) {
             contradictions += 1;
             reasons.push({rule: "link_not_official", text: `The link goes to ${link.host}, which is not one of ${whose}.`, evidence: link.raw});
+          } else {
+            matched.push({rule: "link_official", text: `The link goes to ${link.host}, which ${owned}.`, evidence: link.raw});
           }
         }
       }
@@ -119,6 +124,8 @@ export class Checker {
           if (!facts.phone_numbers.some((own) => Checker.samePhone(own, phone))) {
             contradictions += 1;
             reasons.push({rule: "phone_not_official", text: `The number ${phone} is not one of ${name}'s own published numbers.`, evidence: phone});
+          } else {
+            matched.push({rule: "phone_official", text: `The number ${phone} is one of ${name}'s own published numbers.`, evidence: phone});
           }
         }
       }
@@ -154,6 +161,9 @@ export class Checker {
       reasons.push({rule: "urgency", text: "The message pushes you to act fast, a common pressure trick.", evidence: urgency[0]});
     }
     const verdict = Checker.verdictOf(entry, contradictions, compared, reasons.length);
+    if (verdict === "matches") {
+      reasons.unshift(...matched);
+    }
     const result = {
       verdict: verdict,
       label: Checker.labelOf(verdict, entry),

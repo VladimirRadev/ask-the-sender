@@ -11,15 +11,47 @@ export class Rdap {
    */
   static BOOTSTRAP = "https://data.iana.org/rdap/dns.json";
 
+  // shortcut: two small built-in lists, not the full Public Suffix List; upgrade to the PSL if a common ending is missing.
   /**
-   * Give the registered domain of a host.
+   * Shared hosting services: anyone can open a site under these, so a site there has no
+   * registration of its own.
+   */
+  static HOSTING_SUFFIXES = [
+    "github.io", "gitlab.io", "netlify.app", "pages.dev", "workers.dev", "vercel.app", "web.app",
+    "firebaseapp.com", "appspot.com", "herokuapp.com", "onrender.com", "fly.dev", "azurewebsites.net",
+    "amplifyapp.com", "blogspot.com", "wixsite.com", "weebly.com", "000webhostapp.com", "glitch.me",
+    "surge.sh", "r2.dev", "ngrok-free.app", "ngrok.io", "replit.app",
+  ];
+
+  /**
+   * Country endings of two labels, under which the company's own name is the third label.
+   */
+  static MULTI_PART_SUFFIXES = [
+    "co.uk", "org.uk", "me.uk", "ac.uk", "gov.uk", "com.au", "net.au", "org.au", "co.nz", "co.jp",
+    "co.in", "co.za", "co.kr", "com.br", "com.mx", "com.ar", "com.tr", "com.sg", "com.hk", "com.cn",
+    "com.tw", "com.my",
+  ];
+
+  /**
+   * Give the registered domain of a host: the label before its public ending.
    *
    * :param host: A host, such as track.parcel-help.com.
-   * :return: Its last two labels, such as parcel-help.com.
+   * :return: Such as parcel-help.com, barclays.co.uk, or a whole site on a hosting service,
+   *   such as marrow-point-parcel.github.io.
    */
   static registeredDomain(host) {
-    // shortcut: the last two labels, so a.b.co.uk gives co.uk and x.github.io gives github.io; upgrade to the Public Suffix List if those cases matter.
-    return host.split(".").slice(-2).join(".");
+    const ending = [...Rdap.HOSTING_SUFFIXES, ...Rdap.MULTI_PART_SUFFIXES].find((suffix) => host.endsWith(`.${suffix}`));
+    return host.split(".").slice(-(ending ? ending.split(".").length + 1 : 2)).join(".");
+  }
+
+  /**
+   * Give the shared hosting service a host is a site on.
+   *
+   * :param host: A host.
+   * :return: The service's ending, such as github.io, or null.
+   */
+  static hostingService(host) {
+    return Rdap.HOSTING_SUFFIXES.find((suffix) => host.endsWith(`.${suffix}`)) || null;
   }
 
   /**
@@ -31,6 +63,10 @@ export class Rdap {
    */
   static async registration(host, now = new Date()) {
     const domain = Rdap.registeredDomain(host);
+    const hosting = Rdap.hostingService(host);
+    if (hosting) {
+      return {ok: false, domain: domain, reason: `${domain} is a site on ${hosting}, a shared hosting service, so a registration date does not apply.`};
+    }
     const tld = domain.split(".").pop();
     try {
       const bootstrap = await (await fetch(Rdap.BOOTSTRAP)).json();

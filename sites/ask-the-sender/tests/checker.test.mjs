@@ -33,6 +33,11 @@ test("a message whose links and numbers are all the company's own gives Matches,
   assert.deepEqual(result.found.links, ["marrow-point-parcel.github.io"]);
   assert.deepEqual(result.found.phones, ["+44 7700 900123"]);
   assert.match(result.advice, /never share/i);
+  // The reasons say what matched, so the page never shows "found no links" under a match.
+  assert.deepEqual(result.reasons.map((reason) => [reason.rule, reason.text, reason.evidence]), [
+    ["link_official", "The link goes to marrow-point-parcel.github.io, which Marrow Point Parcel lists as its own.", "https://marrow-point-parcel.github.io/track.html?ref=MP-48213"],
+    ["phone_official", "The number +44 7700 900123 is one of Marrow Point Parcel's own published numbers.", "+44 7700 900123"],
+  ]);
 });
 
 test("a request the company says it never makes gives Not from, even without a link", () => {
@@ -123,6 +128,7 @@ test("a community-curated brand's own domain gives a match with an honest label"
   const result = check(Messages.CURATED_GENUINE);
   assert.equal(result.verdict, "matches");
   assert.equal(result.label, "Matches the official domains listed for Example Post (community-curated)");
+  assert.match(result.reasons.find((reason) => reason.rule === "link_official").text, /one of the official domains listed for Example Post \(community-curated, not published by the brand\)\.$/);
 });
 
 test("a named company with no contacts and no signs, and a plain message, give Cannot tell", () => {
