@@ -19,6 +19,7 @@
     "domains": {
       "description": "Every web domain the company sends messages or links from, lowercase, exact host names. The desk's own host must be one of them; every other one must serve /.well-known/sender-desk.json naming the same desk.",
       "type": "array",
+      "maxItems": 20,
       "minItems": 1,
       "uniqueItems": true,
       "items": {
@@ -29,6 +30,7 @@
     "sms_sender_ids": {
       "description": "The alphanumeric SMS sender names the company uses, up to 11 letters, digits or spaces.",
       "type": "array",
+      "maxItems": 10,
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -38,6 +40,7 @@
     "phone_numbers": {
       "description": "The phone numbers the company calls or texts from, in E.164 form, such as +447700900123.",
       "type": "array",
+      "maxItems": 20,
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -47,6 +50,7 @@
     "never_asks": {
       "description": "What the company never asks for by message, in short plain phrases, such as \"card number\".",
       "type": "array",
+      "maxItems": 12,
       "items": {
         "type": "string",
         "minLength": 1,

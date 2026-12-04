@@ -136,10 +136,13 @@ next to your site; `SKILL_DIR` is its `skills/agentify-website` folder. You need
    CORS header; keep the empty `.nojekyll` file, or Pages will not serve `.well-known/`.
 
 10. **Get listed.** Ask the Sender rebuilds its directory every night. Ask for your desk
-    URL to be added to `desks.txt` in the Ask the Sender repository, or, if your site is in
-    the [list of agentic websites](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md),
-    the crawler finds it by the `sender_facts` line in your manifest. It checks your desk
-    against the specification and this format before listing it.
+    URL to be added to `desks.txt` in the Ask the Sender repository by a pull request. If
+    your site is in the [list of agentic websites](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md),
+    the crawler prints it as a candidate by the `sender_facts` line in your manifest, but
+    lists it only once a reviewer adds it to `desks.txt`. It checks your desk against the
+    specification and this format before listing it, and refuses it when your organisation
+    name, an SMS sender name or the network name has fewer than 5 letters and digits or is
+    already used by another entry in the directory.
 
 ## What a desk does not do
 

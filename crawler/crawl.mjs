@@ -6,9 +6,10 @@
 //        [--discover <URL or file of docs/agentic_websites.md>]
 //        [--map <production URL prefix>=<local URL prefix>]... [--now <ISO time>] [--strict]
 //
-// Each desk from the reviewed list and from discovery is checked with validate.mjs (rules
-// V1-V14). Only passing desks enter the directory, with their facts; the findings of every
-// desk are printed. The curated real brands are copied in from curated.json. "generated" and
+// Each desk from the reviewed list (desks.txt) is checked with validate.mjs (rules V1-V14).
+// Only passing desks enter the directory, with their facts, and only when none of their names
+// clashes with another entry; the findings of every desk are printed. Discovery only prints
+// candidates: a desk is listed after a reviewer adds it to desks.txt. The curated real brands are copied in from curated.json. "generated" and
 // "checked" move only when an entry changes, and the file is written only when its content
 // changes, so a nightly run that finds nothing new leaves it untouched.
 // --map serves production URLs from local servers, for the local proof. --strict exits 1
@@ -57,8 +58,44 @@ export async function crawl({ desks, curated, previous, fetch, now, log = () => 
       checked: brand.added,
     });
   }
-  const unchanged = previous && JSON.stringify(previous.entries) === JSON.stringify(entries);
-  return { version: 1, generated: unchanged ? previous.generated : now, entries };
+  const listed = refuseClashes(entries, log);
+  const unchanged = previous && JSON.stringify(previous.entries) === JSON.stringify(listed);
+  return { version: 1, generated: unchanged ? previous.generated : now, entries: listed };
+}
+
+/**
+ * Refuse every published desk with a name the checker could take for another company: an
+ * organisation name, SMS sender name or network name of fewer than 5 letters and digits, or
+ * one that another entry, a curated brand included, already uses. Two desks with the same
+ * network name are both refused, so the network never gets two tools of one name.
+ *
+ * :param entries: The directory entries, published and curated.
+ * :param log: Called with a failed result for each refused desk.
+ * :return: The entries without the refused desks.
+ */
+export function refuseClashes(entries, log = () => {}) {
+  const key = (name) => String(name).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const namesOf = (entry) => [
+    String(entry.facts.organisation).replace(/\s*\(.*\)\s*$/, ""),
+    ...(entry.facts.sms_sender_ids || []),
+    ...(entry.desk ? [new URL(entry.desk).pathname.split("/").pop()] : []),
+  ];
+  return entries.filter((entry) => {
+    if (entry.trust !== "published") {
+      return true;
+    }
+    const taken = new Set(entries.filter((other) => other !== entry).flatMap(namesOf).map(key));
+    const short = namesOf(entry).find((name) => key(name).length < 5);
+    const used = namesOf(entry).find((name) => taken.has(key(name)));
+    if (short === undefined && used === undefined) {
+      return true;
+    }
+    const message = short !== undefined
+      ? `The name "${short}" has fewer than 5 letters and digits, so it would match ordinary messages.`
+      : `The name "${used}" is already used by another entry, so the checker could take this desk for that company.`;
+    log({ ok: false, desk: entry.desk, findings: [{ rule: "names", level: "error", message }] });
+    return false;
+  });
 }
 
 /**
@@ -170,9 +207,9 @@ async function main(argv) {
   const desks = parseDeskList(await readFile(options.desks, "utf8"));
   if (options.discover) {
     const markdown = /^https:/.test(options.discover) ? await (await timed(options.discover)).text() : await readFile(options.discover, "utf8");
-    const found = await discover(markdown, net);
-    console.log(`Discovery: ${found.length} desk(s) among the listed sites${found.length ? `: ${found.join(", ")}` : ""}.`);
-    desks.push(...found);
+    // Discovery never lists a desk by itself: anyone can add a site to the official list.
+    const found = (await discover(markdown, net)).filter((desk) => !desks.includes(desk));
+    console.log(`Discovery: ${found.length} candidate desk(s) not in desks.txt${found.length ? `: ${found.join(", ")}. They are listed only after a reviewer adds them to desks.txt` : ""}.`);
   }
   const before = await readOptional(options.directory);
   const directory = await crawl({

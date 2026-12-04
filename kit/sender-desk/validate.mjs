@@ -47,6 +47,9 @@ function check(value, schema, where) {
     if (value.length < (schema.minItems || 0)) {
       errors.push(`${where} needs at least ${schema.minItems} item(s).`);
     }
+    if (value.length > (schema.maxItems ?? Infinity)) {
+      errors.push(`${where} has more than ${schema.maxItems} items.`);
+    }
     if (schema.uniqueItems && new Set(value).size !== value.length) {
       errors.push(`${where} lists an item twice.`);
     }

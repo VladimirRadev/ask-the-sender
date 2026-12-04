@@ -21,16 +21,20 @@ const NETWORK = "ask_the_sender";
 const LIAISON = "sender_liaison";
 // The liaison's instruction line that names the desks, as deskLine writes it.
 const DESK_LINE = /^- (?:For |No company ).*call nothing\.$/m;
+// A desk name goes into the liaison's instructions: plain words on one line, at most 80 characters.
+const NAME = /^[\p{L}\p{N}][\p{L}\p{N} &.,'-]{0,79}$/u;
 const BUILD = fileURLToPath(new URL("./agentify-website/scripts/build_network.mjs", import.meta.url));
 
 /**
  * Pick the desks the liaison may call.
  *
  * :param directory: The parsed directory.json.
- * :return: {desks: [network URL], labels: {network URL: company name}, peers: [origin]}.
+ * :return: {desks: [network URL], labels: {network URL: company name}, peers: [origin],
+ *   skipped: [{desk, reason}]} for desks left out because of their name or network name.
  */
 export function compileDirectory(directory) {
-  const compiled = { desks: [], labels: {}, peers: [] };
+  const compiled = { desks: [], labels: {}, peers: [], skipped: [] };
+  const networks = new Set();
   for (const entry of directory.entries || []) {
     let url = null;
     try {
@@ -41,10 +45,19 @@ export function compileDirectory(directory) {
     if (entry.trust !== "published" || url.protocol !== "https:" || compiled.desks.includes(entry.desk)) {
       continue;
     }
-    compiled.desks.push(entry.desk);
     // The consent card's name: the organisation without a note in brackets, as the checker names it.
-    // It is crawled text that goes into the liaison's instructions, so it is kept on one line.
-    compiled.labels[entry.desk] = String(entry.facts.organisation).replace(/\s*\(.*\)\s*$/, "").replace(/[\s\p{Cc}\p{Cf}]+/gu, " ").trim();
+    const name = String(entry.facts.organisation).replace(/\s*\(.*\)\s*$/, "");
+    const network = url.pathname.split("/").pop();
+    const reason = !NAME.test(name)
+      ? `The name ${JSON.stringify(name)} is not plain letters, digits, spaces and . , ' & - on one line of at most 80 characters.`
+      : networks.has(network) ? `Another desk already uses the network name ${network}.` : null;
+    if (reason) {
+      compiled.skipped.push({ desk: entry.desk, reason });
+      continue;
+    }
+    networks.add(network);
+    compiled.desks.push(entry.desk);
+    compiled.labels[entry.desk] = name;
     if (!compiled.peers.includes(url.origin)) {
       compiled.peers.push(url.origin);
     }
@@ -92,7 +105,7 @@ export function applyCompiled(hocon, manifest, compiled) {
   const agent = expected.tools.find((tool) => tool.name === LIAISON);
   expected.link_labels = compiled.labels;
   agent.tools = compiled.desks;
-  agent.instructions = agent.instructions.replace(old[0], line);
+  agent.instructions = agent.instructions.replace(old[0], () => line);
   if (JSON.stringify(parseHocon(text)) !== JSON.stringify(expected)) {
     throw new Error("The rewrite would change more than link_labels and the liaison's tools and desk line. Check the HOCON layout.");
   }
@@ -166,6 +179,9 @@ async function main(argv) {
   const hoconFile = path.join(options.site, `${NETWORK}.hocon`);
   const manifestFile = path.join(options.site, "agent-manifest.json");
   const compiled = compileDirectory(JSON.parse(await readFile(options.directory, "utf8")));
+  for (const skip of compiled.skipped) {
+    console.log(`SKIPPED ${skip.desk}: ${skip.reason}`);
+  }
   const out = applyCompiled(await readFile(hoconFile, "utf8"), await readFile(manifestFile, "utf8"), compiled);
   await writeFile(hoconFile, out.hocon);
   await writeFile(manifestFile, out.manifest);

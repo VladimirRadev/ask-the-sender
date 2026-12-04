@@ -32,6 +32,10 @@ test("each schema rule refuses a bad value", () => {
     { desk: "http://sender.example/sender_desk" },
     { desk: "https://sender.example/sender_desk/" },
     { report: "javascript:alert(1)" },
+    { domains: Array.from({ length: 21 }, (unused, index) => `d${index}.sender.example`) },
+    { sms_sender_ids: Array.from({ length: 11 }, (unused, index) => `SENDER${index}`) },
+    { phone_numbers: Array.from({ length: 21 }, (unused, index) => `+4477009001${String(index).padStart(2, "0")}`) },
+    { never_asks: Array.from({ length: 13 }, (unused, index) => `thing ${index}`) },
     { extra: true },
   ];
   for (const change of bad) {

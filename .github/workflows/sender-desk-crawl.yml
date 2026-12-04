@@ -1,8 +1,9 @@
 # Nightly Sender Desk crawl (design section 5).
 #
-# The crawl job checks every desk in crawler/desks.txt and every site of the official list
-# whose manifest declares sender_facts, against rules V1-V14, rebuilds directory.json and
-# compiles the published desks into the Ask the Sender network. It only reads crawled files
+# The crawl job checks every desk in crawler/desks.txt against rules V1-V14, rebuilds
+# directory.json and compiles the published desks into the Ask the Sender network. Sites of
+# the official list whose manifest declares sender_facts are only printed, as candidates
+# for a reviewer to add to desks.txt. It only reads crawled files
 # as data (JSON and HOCON text); it never runs code from a crawled site, and it holds no
 # token that can write. The commit job, which can write, runs none of the crawl: it applies
 # the crawl job's patch to sites/ask-the-sender/ and pushes it, only when something changed.
@@ -36,7 +37,7 @@ jobs:
           node-version: 24
       - name: Unit tests
         run: npm test --prefix crawler
-      - name: Crawl the listed and discovered desks
+      - name: Crawl the reviewed desks and print discovered candidates
         run: node crawler/crawl.mjs --discover https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/docs/agentic_websites.md
       - name: Compile the published desks into the network
         run: node tools/compile_directory.mjs
@@ -73,8 +74,18 @@ jobs:
       - name: Commit and push the updated directory
         run: |
           git apply --index "$RUNNER_TEMP/crawl.patch"
-          if git diff --cached --name-only | grep -v '^sites/ask-the-sender/'; then
-            echo "The patch touches files outside sites/ask-the-sender/." >&2
+          # Only the exact files the crawl and the compile write may change.
+          if git diff --cached --no-renames --name-only | grep -vxF \
+            -e sites/ask-the-sender/data/directory.json \
+            -e sites/ask-the-sender/ask_the_sender.hocon \
+            -e sites/ask-the-sender/ask_the_sender.network.json \
+            -e sites/ask-the-sender/agent-manifest.json \
+            -e sites/ask-the-sender/agent-mcp.json \
+            -e sites/ask-the-sender/.well-known/nsdeploy.json \
+            -e sites/ask-the-sender/.well-known/nsdeploy-agent.json \
+            -e sites/ask-the-sender/bridge/action-bridge.html \
+            -e sites/ask-the-sender/bridge/agent-manifest.json; then
+            echo "The patch touches files the crawl and the compile never write." >&2
             exit 1
           fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \

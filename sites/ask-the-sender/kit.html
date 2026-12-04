@@ -60,7 +60,7 @@
           <li>For each listed domain other than the desk's own, serve /.well-known/sender-desk.json naming the same desk. This stops a fake desk from claiming your domains.</li>
           <li>Put your name in the page, the agent network and the manifest. Add your own read checks if you like, such as a tracking-number check; they must return only what your public page shows.</li>
           <li>Build and check with the official build_network.mjs, the kit's tests and validate.mjs, then host the folder on https.</li>
-          <li>Ask for your desk to be added to the Ask the Sender directory by a pull request to desks.txt. A site already on the official list of agentic websites is found by the sender_facts line in its manifest. The nightly crawl checks the desk before it lists it.</li>
+          <li>Ask for your desk to be added to the Ask the Sender directory by a pull request to desks.txt. A site already on the official list of agentic websites is shown to the reviewers as a candidate by the sender_facts line in its manifest. The nightly crawl checks the desk before it lists it, and refuses a name that is shorter than 5 letters and digits or already used by another entry.</li>
         </ol>
         <p>The kit's README gives every command.</p>
       </section>

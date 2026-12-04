@@ -113,10 +113,15 @@ presses, not an agent tool, because it sends the domain to a third party.
 ### The directory
 
 `sites/ask-the-sender/data/directory.json` is rebuilt every night by `.github/workflows/sender-desk-crawl.yml`. Entries
-come from `crawler/desks.txt` (a reviewed list; a company asks to be listed by a pull request), from discovery (every
-site on the official [list of agentic websites](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md)
-whose manifest declares `sender_facts`), and from `crawler/curated.json` (the real brands above). Only a desk that
-passes every rule below is listed as **published by the company**, with the date of its last successful check.
+come only from `crawler/desks.txt` (a reviewed list; a company asks to be listed by a pull request) and from
+`crawler/curated.json` (the real brands above). Discovery reads the official
+[list of agentic websites](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md) and only
+prints the sites whose manifest declares `sender_facts`, as candidates for a reviewer, because anyone can add a site to
+that list. Only a desk that passes every rule below is listed as **published by the company**, with the date of its
+last successful check. The crawl also refuses a desk whose organisation name, SMS sender name or network name has
+fewer than 5 letters and digits, or is already used by another entry (a curated brand included), so a desk cannot
+pass itself off as another company; two desks with the same network name are both refused. The compile skips a name
+that is not plain words on one line of at most 80 characters.
 `tools/compile_directory.mjs` then writes exactly those desks into the network: the liaison's tools, its "For
 (company), call (desk)." instruction line, the consent card names (`link_labels`) and the manifest's `allowed_peers`.
 Every other desk fails closed: the runtime refuses it. The page reads the directory from its own origin, so no
@@ -141,8 +146,9 @@ short:
 4. Put your name in the page, the network and the manifest; add your own read checks if you like.
 5. Build and check with the official `build_network.mjs`, the template's tests and `kit/sender-desk/validate.mjs`, then
    host the folder on https with `Access-Control-Allow-Origin: *` (GitHub Pages sends it).
-6. Ask for your desk URL to be added to `crawler/desks.txt` by a pull request, or, if your site is on the official
-   list, add `"sender_facts": "./sender-facts.json"` to your manifest and the crawler finds it.
+6. Ask for your desk URL to be added to `crawler/desks.txt` by a pull request. If your site is on the official list
+   and its manifest has `"sender_facts": "./sender-facts.json"`, the nightly crawl prints it as a candidate for the
+   reviewers.
 
 ## Validator rules
 
