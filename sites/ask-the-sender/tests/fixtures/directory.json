@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "generated": "2026-12-04T03:00:00Z",
+  "entries": [
+    {
+      "trust": "published",
+      "desk": "https://marrow-point-parcel.github.io/parcel_desk",
+      "facts": {
+        "version": 1,
+        "organisation": "Marrow Point Parcel (fictional demo company)",
+        "domains": ["marrow-point-parcel.github.io"],
+        "sms_sender_ids": ["MPPARCEL"],
+        "phone_numbers": ["+447700900123"],
+        "never_asks": ["payment by a link in a text message", "card number", "PIN or one-time code", "installing an app"],
+        "desk": "https://marrow-point-parcel.github.io/parcel_desk",
+        "report": "https://marrow-point-parcel.github.io/report.html"
+      },
+      "sha256": "9f2c4d6e8a0b1c3d5e7f9a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d",
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "published",
+      "desk": "https://marrow-point-savings.github.io/savings_desk",
+      "facts": {
+        "version": 1,
+        "organisation": "Marrow Point Savings (fictional demo company)",
+        "domains": ["marrow-point-savings.github.io"],
+        "sms_sender_ids": ["MPSAVINGS"],
+        "phone_numbers": ["+447700900456"],
+        "never_asks": ["PIN or one-time code", "card number", "installing an app", "moving money to a safe account"],
+        "desk": "https://marrow-point-savings.github.io/savings_desk",
+        "report": "https://marrow-point-savings.github.io/report.html"
+      },
+      "sha256": "1a3b5c7d9e1f3a5b7c9d0e2f4a6b8c0d2e4f6a8b0c1d3e5f7a9b1c3d5e7f9a0b",
+      "checked": "2026-12-04"
+    },
+    {
+      "trust": "community-curated",
+      "desk": null,
+      "facts": {
+        "version": 1,
+        "organisation": "Example Post",
+        "domains": ["example.com"],
+        "sms_sender_ids": [],
+        "phone_numbers": [],
+        "never_asks": []
+      },
+      "sources": ["https://example.com/"],
+      "checked": "2026-12-04"
+    }
+  ]
+}
