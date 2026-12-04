@@ -1,5 +1,6 @@
 // Unit tests for the Sender Desk validator: one passing desk and one failing desk per rule V1-V14.
 // Run from crawler/: node --test
+// Runs in the merged repository: validate.mjs imports kit/sender-desk/validate.mjs (lane B).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { findKeys, scanPublished, validateDesk } from "../validate.mjs";
@@ -98,7 +99,7 @@ test("V9: a coded-tool bundle without an SRI digest is a warning", async () => {
 test("V10: no key-like strings in public files", async () => {
   const result = await check("bad-v10");
   assert.equal(result.ok, false);
-  assert.match(found(result, "V10").join(" "), /sender-facts\.json/);
+  assert.match(found(result, "V10").join(" "), /site-actions\.js/);
   assert.deepEqual(findKeys("see /.well-known/sender-desk.json and the task-runner"), []);
   assert.equal(findKeys("AIza" + "A".repeat(35)).length, 1);
   assert.equal(findKeys("otk_" + "a1".repeat(10)).length, 1);
@@ -113,34 +114,37 @@ test("V11: no shared reads is a warning; a broken bridge is an error", async () 
   assert.match(found(broken, "V11").join(" "), /bridge page/);
 });
 
-test("V12: sender-facts.json must match the schema", async () => {
+test("V12: sender-facts.json must match the kit's schema", async () => {
   const result = await check("bad-v12");
   assert.equal(result.ok, false);
   const messages = found(result, "V12").join(" ");
   for (const field of ["version", "organisation", "domains", "sms_sender_ids", "phone_numbers", "never_asks", "report"]) {
     assert.match(messages, new RegExp(field));
   }
-  const undeclared = await check(null, { missing: ["/sender-facts.json"] });
-  assert.equal(undeclared.ok, false);
-  assert.ok(found(undeclared, "V12").length);
+  const unreadable = await check(null, { missing: ["/sender-facts.json"] });
+  assert.equal(unreadable.ok, false);
+  assert.ok(found(unreadable, "V12").length);
 });
 
-test("V13: the desk host is listed and every other domain proves the same desk", async () => {
-  const result = await check("bad-v13", { proof: "bad-v13-proof" });
-  assert.equal(result.ok, false);
-  const messages = found(result, "V13").join(" ");
-  assert.match(messages, /parcel\.example is not in its own domains/);
-  assert.match(messages, /lookalike\.example/);
+test("V13: the desk proves its own host and every other domain, each with the exact proof", async () => {
+  const host = await check("bad-v13");
+  assert.equal(host.ok, false);
+  assert.match(found(host, "V13").join(" "), /on parcel\.example, which is not in domains/);
+  const lookalike = await check(null, { proof: "bad-v13-proof" });
+  assert.equal(lookalike.ok, false);
+  assert.match(found(lookalike, "V13").join(" "), /parcel-mail\.example\/\.well-known\/sender-desk\.json holds .*lookalike\.example/);
   const noProof = await check(null, { missing: ["/.well-known/sender-desk.json"] });
   assert.equal(noProof.ok, false);
-  assert.match(found(noProof, "V13").join(" "), /parcel-mail\.example/);
+  const missing = found(noProof, "V13").join(" ");
+  assert.match(missing, /https:\/\/parcel\.example\/\.well-known\/sender-desk\.json/);
+  assert.match(missing, /https:\/\/parcel-mail\.example\/\.well-known\/sender-desk\.json/);
 });
 
 test("V14: a changed facts file is recorded as a note", async () => {
   const first = await check();
-  const same = await check(null, { previous: { facts_sha256: first.sha256 } });
+  const same = await check(null, { previous: { sha256: first.sha256 } });
   assert.deepEqual(same.findings, []);
-  const changed = await check(null, { previous: { facts_sha256: "0".repeat(64) } });
+  const changed = await check(null, { previous: { sha256: "0".repeat(64) } });
   assert.equal(changed.ok, true);
   assert.match(found(changed, "V14", "note").join(" "), /changed/);
 });

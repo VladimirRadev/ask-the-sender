@@ -1,11 +1,13 @@
 // Check one Sender Desk against rules V1-V14 of the Ask the Sender design, section 6.
 //
 // V1-V5, V7 for the desk URL and V11 for a broken bridge come from the official
-// check_partner.mjs (tools/agentify-website, copied unchanged). The other rules are our own.
+// check_partner.mjs (tools/agentify-website, copied unchanged). V12 and V13 use the Sender
+// Desk kit's checks (kit/sender-desk/validate.mjs, from lane B). The other rules are our own.
 // The validator only reads public files and parses them as JSON or HOCON text: it never
 // runs code fetched from a desk.
 
 import { createHash } from "node:crypto";
+import { validateDesk as validateKitDesk, validateFacts } from "../kit/sender-desk/validate.mjs";
 import { PartnerCheck } from "../tools/agentify-website/scripts/check_partner.mjs";
 
 /** Which rule each official check_partner message belongs to. The first match wins. */
@@ -24,8 +26,6 @@ const OFFICIAL_RULES = [
 /** Key-like strings that must never appear in a public file (spec section 4, credential handling). */
 const KEY = /(?<![A-Za-z0-9_-])(?:sk-(?:or-(?:v1-)?)?[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|otk_[A-Za-z0-9]{16,})/g;
 
-const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/;
-const E164 = /^\+[1-9]\d{6,14}$/;
 const SRI = /^sha(?:256|384|512)-[A-Za-z0-9+/]+={0,2}$/;
 
 /**
@@ -147,43 +147,49 @@ export async function validateDesk(deskUrl, { fetch = globalThis.fetch, previous
   scanKeys(factsFile);
   result.facts = facts;
   result.sha256 = createHash("sha256").update(factsFile.text).digest("hex");
-  for (const problem of checkFacts(facts)) {
-    add("V12", "error", `sender-facts.json: ${problem}.`);
-  }
   for (const field of ["desk", "report"]) {
     if (isHttpUrl(facts[field])) {
       secure("V7", facts[field], `The facts' ${field}`);
     }
   }
 
-  // V13: the desk proves every domain it lists.
+  // V12 and V13 use the Sender Desk kit's own checks (kit/sender-desk/validate.mjs), so the
+  // kit and the crawler judge a desk the same way; only the files come from the web here.
+  const factsProblems = validateFacts(facts);
+  for (const message of factsProblems) {
+    add(/not in domains/.test(message) ? "V13" : "V12", "error", message);
+  }
   if (facts.desk !== deskUrl) {
     add("V13", "error", `sender-facts.json names the desk ${JSON.stringify(facts.desk)}, not this desk ${deskUrl}.`);
   }
-  const domains = Array.isArray(facts.domains) ? facts.domains.filter((d) => typeof d === "string" && HOSTNAME.test(d)) : [];
-  if (!domains.includes(url.hostname)) {
-    add("V13", "error", `The desk's host ${url.hostname} is not in its own domains.`);
+  if (factsProblems.length) {
+    return finish(result);
   }
-  for (const domain of domains) {
-    if (domain === url.hostname) {
-      continue;
-    }
-    const proofUrl = `https://${domain}/.well-known/sender-desk.json`;
+  // The proof on the desk's own origin (the kit ships one), then on every other listed domain.
+  const others = facts.domains.filter((domain) => domain !== url.hostname);
+  const proofUrls = [`${url.origin}/.well-known/sender-desk.json`, ...others.map((domain) => `https://${domain}/.well-known/sender-desk.json`)];
+  for (const [index, proofUrl] of proofUrls.entries()) {
     const proofFile = await get(fetch, proofUrl);
     const proof = proofFile && proofFile.status === 200 ? parseObject(proofFile.text) : null;
-    if (proof === null) {
-      add("V13", "error", `${domain} is listed, but ${proofUrl} ${proofFile ? `answered ${proofFile.status} or is not a JSON object` : "cannot be fetched"}.`);
-      continue;
+    if (proof !== null) {
+      scanKeys(proofFile);
     }
-    scanKeys(proofFile);
-    if (proof.desk !== deskUrl) {
-      add("V13", "error", `${proofUrl} names the desk ${JSON.stringify(proof.desk)}, not ${deskUrl}.`);
+    let what = proof === null ? "is not a JSON object" : `holds ${JSON.stringify(proof).slice(0, 200)}`;
+    if (proofFile === null || proofFile.status !== 200) {
+      what = proofFile === null ? "cannot be fetched" : `answered ${proofFile.status}`;
+    }
+    for (const message of await validateKitDesk(null, { manifest, facts, proof })) {
+      if (message.startsWith(".well-known/")) {
+        add("V13", "error", message.replace(/^\.well-known\/sender-desk\.json must be/, `${proofUrl} ${what}, but it must be`));
+      } else if (index === 0) {
+        add(/network name/.test(message) ? "V13" : "V12", "error", message);
+      }
     }
   }
 
   // V14: record a changed facts file.
-  if (previous && previous.facts_sha256 && previous.facts_sha256 !== result.sha256) {
-    add("V14", "note", `The facts file changed since the last run: sha256 ${previous.facts_sha256.slice(0, 12)}… is now ${result.sha256.slice(0, 12)}….`);
+  if (previous && previous.sha256 && previous.sha256 !== result.sha256) {
+    add("V14", "note", `The facts file changed since the last run: sha256 ${previous.sha256.slice(0, 12)}… is now ${result.sha256.slice(0, 12)}….`);
   }
   return finish(result);
 }
@@ -248,10 +254,6 @@ function isInsecure(value) {
   return url.protocol === "http:" && !PartnerCheck.LOOPBACK_HOSTS.includes(url.hostname);
 }
 
-function isStringList(value) {
-  return Array.isArray(value) && value.every((item) => typeof item === "string" && item.trim());
-}
-
 /**
  * List what in a published network file a server-side resolver would have had to fill in (V6).
  *
@@ -308,38 +310,6 @@ function checkLinks(doc) {
       if (!isHttpUrl(target)) {
         problems.push(`networks.${name}.${ref} must be an http or https URL`);
       }
-    }
-  }
-  return problems;
-}
-
-/**
- * List the problems of a sender-facts.json document against design section 3.4 (V12).
- * Extra fields are allowed.
- */
-export function checkFacts(facts) {
-  const problems = [];
-  if (facts.version !== 1) {
-    problems.push(`version is ${JSON.stringify(facts.version)}, not 1`);
-  }
-  if (typeof facts.organisation !== "string" || !facts.organisation.trim()) {
-    problems.push("organisation must be a non-empty string");
-  }
-  if (!Array.isArray(facts.domains) || !facts.domains.length || !facts.domains.every((d) => typeof d === "string" && HOSTNAME.test(d))) {
-    problems.push("domains must be a non-empty list of lower-case host names, such as example.com, without scheme or path");
-  }
-  if (!isStringList(facts.sms_sender_ids)) {
-    problems.push("sms_sender_ids must be a list of strings");
-  }
-  if (!Array.isArray(facts.phone_numbers) || !facts.phone_numbers.every((p) => typeof p === "string" && E164.test(p))) {
-    problems.push("phone_numbers must be a list of numbers in E.164 form, such as +447700900123");
-  }
-  if (!isStringList(facts.never_asks)) {
-    problems.push("never_asks must be a list of strings");
-  }
-  for (const field of ["desk", "report"]) {
-    if (!isHttpUrl(facts[field])) {
-      problems.push(`${field} must be an http or https URL`);
     }
   }
   return problems;
