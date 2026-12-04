@@ -4,12 +4,13 @@
 //   node crawler/crawl.mjs [--desks crawler/desks.txt] [--curated crawler/curated.json]
 //        [--directory sites/ask-the-sender/data/directory.json]
 //        [--discover <URL or file of docs/agentic_websites.md>]
-//        [--map <production URL prefix>=<local URL prefix>]... [--today YYYY-MM-DD] [--strict]
+//        [--map <production URL prefix>=<local URL prefix>]... [--now <ISO time>] [--strict]
 //
 // Each desk from the reviewed list and from discovery is checked with validate.mjs (rules
-// V1-V14). Passing desks enter the directory with their facts; failing desks enter without
-// facts. The curated real brands are copied in from curated.json. The file is written only
-// when its content changes, so a nightly run that finds nothing new leaves it untouched.
+// V1-V14). Only passing desks enter the directory, with their facts; the findings of every
+// desk are printed. The curated real brands are copied in from curated.json. "generated" and
+// "checked" move only when an entry changes, and the file is written only when its content
+// changes, so a nightly run that finds nothing new leaves it untouched.
 // --map serves production URLs from local servers, for the local proof. --strict exits 1
 // when a desk fails.
 
@@ -17,84 +18,47 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { validateDesk } from "./validate.mjs";
 
-export const CURATED_LABEL = "community-curated, not published by the brand";
-const PUBLISHED_LABEL = "published by the company: its own Sender Desk passed every check";
-const FAILED_LABEL = "not verified: the desk failed the Sender Desk checks, so none of its facts are used";
-const ABOUT = "Sender Desk directory of Ask the Sender, rebuilt every night by crawler/crawl.mjs. trust \"published-by-company\": the company's own desk passed rules V1-V14. trust \"community-curated\": official domains copied by hand from the brand's own website (see sources), not published by the brand and not a complete list, so a domain missing from it does not prove a message is fake. trust \"not-verified\": the desk failed; its facts are left out.";
 const TIMEOUT_MS = 15000;
 
 /**
- * Check every desk and build the directory.
+ * Check every desk and build the directory in the layout the Ask the Sender checker reads
+ * (sites/ask-the-sender/js/checker.js): {version, generated, entries}, each entry
+ * {trust, desk, facts, sha256, checked} for a published desk, or {trust, desk, facts,
+ * sources, checked} for a curated brand.
  *
  * :param options: desks: desk URLs; curated: the parsed curated.json; previous: the last
- *   directory or null; fetch; today: the date to stamp on changed entries; log: called with
- *   each validation result.
+ *   directory or null; fetch; now: the ISO time of this run; log: called with each
+ *   validation result.
  * :return: The directory object.
  */
-export async function crawl({ desks, curated, previous, fetch, today, log = () => {} }) {
+export async function crawl({ desks, curated, previous, fetch, now, log = () => {} }) {
   const old = previous && Array.isArray(previous.entries) ? previous.entries : [];
   const entries = [];
   for (const desk of new Set(desks)) {
-    const before = old.find((entry) => entry.desk === desk) || null;
+    const before = old.find((entry) => entry.trust === "published" && entry.desk === desk) || null;
     const result = await validateDesk(desk, { fetch, previous: before });
     log(result);
-    entries.push(deskEntry(result, before, today));
+    // Fail closed: a desk that fails any check is not listed, so none of its facts are used.
+    if (result.ok) {
+      const entry = { trust: "published", desk: result.desk, facts: result.facts, sha256: result.sha256, checked: now.slice(0, 10) };
+      // checked is the date the current facts first passed: an unchanged night writes nothing.
+      if (before && before.sha256 === entry.sha256 && JSON.stringify(before.facts) === JSON.stringify(entry.facts)) {
+        entry.checked = before.checked;
+      }
+      entries.push(entry);
+    }
   }
   for (const brand of (curated && curated.entries) || []) {
-    entries.push(curatedEntry(brand));
+    entries.push({
+      trust: "community-curated",
+      desk: null,
+      facts: { version: 1, organisation: brand.organisation, domains: brand.domains, sms_sender_ids: [], phone_numbers: [], never_asks: [] },
+      sources: brand.sources.map((source) => source.url),
+      checked: brand.added,
+    });
   }
-  return { version: 1, about: ABOUT, entries };
-}
-
-/** Build a directory entry from one validation result. A failing desk keeps none of its facts. */
-function deskEntry(result, previous, today) {
-  const facts = result.ok ? result.facts : {};
-  const entry = {
-    organisation: result.ok ? facts.organisation : null,
-    trust: result.ok ? "published-by-company" : "not-verified",
-    label: result.ok ? PUBLISHED_LABEL : FAILED_LABEL,
-    verified: result.ok,
-    domains: facts.domains || [],
-    sms_sender_ids: facts.sms_sender_ids || [],
-    phone_numbers: facts.phone_numbers || [],
-    never_asks: facts.never_asks || [],
-    desk: result.desk,
-    report: facts.report || null,
-    facts_url: result.ok ? result.factsUrl : null,
-    facts_sha256: result.ok ? result.sha256 : null,
-    status_since: today,
-    problems: result.findings.filter((f) => f.level !== "note").map((f) => `${f.rule} ${f.level}: ${f.message}`),
-  };
-  // Keep the old date while the result stays the same, so an unchanged night writes nothing.
-  if (previous && sameExceptDate(previous, entry)) {
-    entry.status_since = previous.status_since;
-  }
-  return entry;
-}
-
-function sameExceptDate(a, b) {
-  return JSON.stringify({ ...a, status_since: null }) === JSON.stringify({ ...b, status_since: null });
-}
-
-/** Build a directory entry for a curated real brand: domains and sources only. */
-function curatedEntry(brand) {
-  return {
-    organisation: brand.organisation,
-    trust: "community-curated",
-    label: CURATED_LABEL,
-    verified: false,
-    domains: brand.domains,
-    sms_sender_ids: [],
-    phone_numbers: [],
-    never_asks: [],
-    desk: null,
-    report: null,
-    facts_url: null,
-    facts_sha256: null,
-    status_since: brand.added,
-    problems: [],
-    sources: brand.sources,
-  };
+  const unchanged = previous && JSON.stringify(previous.entries) === JSON.stringify(entries);
+  return { version: 1, generated: unchanged ? previous.generated : now, entries };
 }
 
 /**
@@ -163,7 +127,7 @@ function parseArgs(argv) {
     directory: `${root}sites/ask-the-sender/data/directory.json`,
     discover: null,
     map: [],
-    today: new Date().toISOString().slice(0, 10),
+    now: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
     strict: false,
   };
   for (let index = 0; index < argv.length; index += 1) {
@@ -216,7 +180,7 @@ async function main(argv) {
     curated: JSON.parse(await readFile(options.curated, "utf8")),
     previous: before ? JSON.parse(before) : null,
     fetch: net,
-    today: options.today,
+    now: options.now,
     log: (result) => {
       console.log(`${result.ok ? "VERIFIED" : "FAILED  "} ${result.desk}`);
       for (const f of result.findings) {
@@ -224,9 +188,9 @@ async function main(argv) {
       }
     },
   });
-  const desksOk = directory.entries.filter((entry) => entry.verified).length;
-  const desksAll = directory.entries.filter((entry) => entry.trust !== "community-curated").length;
-  console.log(`${desksOk} of ${desksAll} desk(s) verified; ${directory.entries.length - desksAll} curated brand(s).`);
+  const desksOk = directory.entries.filter((entry) => entry.trust === "published").length;
+  const desksAll = new Set(desks).size;
+  console.log(`${desksOk} of ${desksAll} desk(s) verified and listed; ${directory.entries.length - desksOk} curated brand(s).`);
   const text = `${JSON.stringify(directory, null, 2)}\n`;
   if (text === before) {
     console.log(`${options.directory} unchanged.`);
