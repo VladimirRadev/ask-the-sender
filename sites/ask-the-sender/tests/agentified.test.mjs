@@ -163,6 +163,9 @@ class AgentifiedSiteTest {
     // The runtime does not enforce these between agents; they tell the model the limits.
     assert.equal(parameters.additionalProperties, false);
     assert.deepEqual(Object.values(parameters.properties).map((field) => field.maxLength), [80, 40, 253, 100]);
+    // The live run on the deployed site (4 Dec 2026) left the optional link_domain out, so the
+    // desk never heard the link's domain. All four are required; an empty one stays empty.
+    assert.deepEqual(parameters.required, ["company", "reference", "link_domain", "asks"]);
   }
 
   /**

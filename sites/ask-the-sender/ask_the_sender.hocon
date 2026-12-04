@@ -137,7 +137,8 @@ How to work:
                             "description": "What the message asks for, in a few words, such as: a 1.99 EUR fee by a link, or a call to a phone number. Never a name or a phone number."
                         }
                     },
-                    "required": ["company"]
+                    # All four, so the model cannot drop the link's domain: an empty one stays "".
+                    "required": ["company", "reference", "link_domain", "asks"]
                 }
             },
             "instructions": """
