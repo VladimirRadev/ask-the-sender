@@ -125,7 +125,7 @@ class AgentifiedSiteTest {
       assert.ok(spec.instructions.includes("Then give what the page offers instead"));
     }
     assert.ok(front.instructions.includes("The verdict comes only from website_check_message."));
-    assert.ok(front.instructions.includes("Never pass the message, or the visitor's name or number."));
+    assert.ok(front.instructions.includes("Never pass the message, a name or any phone number, not even the company's"));
     assert.ok(!front.instructions.includes("Partner tools ask another site's assistant"), "Only the liaison calls other sites.");
     assert.ok(liaison.instructions.includes("Partner tools ask another site's assistant"));
     assert.ok(liaison.instructions.includes("its link from website_find_sender"));
@@ -163,6 +163,28 @@ class AgentifiedSiteTest {
     // The runtime does not enforce these between agents; they tell the model the limits.
     assert.equal(parameters.additionalProperties, false);
     assert.deepEqual(Object.values(parameters.properties).map((field) => field.maxLength), [80, 40, 253, 100]);
+  }
+
+  /**
+   * A live run on 4 Dec 2026 had the free model put the message's phone number in the
+   * desk request. No agent may pass a phone number, not even the company's, and the
+   * liaison puts the reference and the link's domain in its request.
+   */
+  static async testNoPhoneNumberReachesADesk() {
+    const loaded = await AgentifiedSiteTest.load();
+    const liaison = loaded.network.getAgentSpec(LIAISON);
+    assert.ok(liaison.instructions.includes("Never put a name or a phone number in the request, not even the company's."));
+    assert.ok(liaison.instructions.includes("put it in the request, with the link's domain and what the message asks."));
+    assert.ok(liaison.function.parameters.properties.asks.description.endsWith("Never a name or a phone number."));
+  }
+
+  /**
+   * The same run had the model tell the visitor a matching message "really does come
+   * from" the bank once the desk confirmed its notice code.
+   */
+  static async testMatchIsNeverCalledReal() {
+    const front = (await AgentifiedSiteTest.load()).network.getAgentSpec("sender_check_desk");
+    assert.ok(front.instructions.includes("do not say the message really comes from the company, or that it is real or legitimate"));
   }
 
   /**
@@ -394,6 +416,8 @@ class AgentifiedSiteTest {
 test("network is valid, has the two agents, and only the liaison calls other sites", AgentifiedSiteTest.testNetworkIsValid);
 test("the liaison is told to ask in at most 140 characters", AgentifiedSiteTest.testLiaisonKeepsTo140Characters);
 test("the liaison takes only company, reference, link domain and what the message asks", AgentifiedSiteTest.testLiaisonTakesOnlyFourFields);
+test("no agent passes a phone number to a desk", AgentifiedSiteTest.testNoPhoneNumberReachesADesk);
+test("a match is never called real or legitimate", AgentifiedSiteTest.testMatchIsNeverCalledReal);
 test("agentTools are the page's two local-only reads", AgentifiedSiteTest.testActionsMatchManifest);
 test("the bridge shares both reads with every site, with the page's input", AgentifiedSiteTest.testBridgeSharesBothReadsWithEverySite);
 test("the bridge's check needs the message text", AgentifiedSiteTest.testBridgeCheckNeedsTheText);
