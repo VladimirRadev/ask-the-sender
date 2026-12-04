@@ -5,9 +5,9 @@
 //        [--site sites/ask-the-sender] [--runtime <runtime folder>]
 //
 // Only desks with trust "published" (they passed every check of crawler/validate.mjs) on
-// https become reachable. The script rewrites the three places that name them, and nothing
-// else: link_labels and the sender_liaison agent's "tools" in ask_the_sender.hocon, and
-// allowed_peers in agent-manifest.json. Every other desk is refused by the runtime, so it
+// https become reachable. The script rewrites the four places that name them, and nothing
+// else: link_labels, the sender_liaison agent's "tools" and its "For <company>, call <desk>."
+// instruction line in ask_the_sender.hocon, and allowed_peers in agent-manifest.json. Every other desk is refused by the runtime, so it
 // fails closed. Then it rebuilds ask_the_sender.network.json with the official
 // build_network.mjs and runs build_network.mjs --check. It exits 1 when either fails.
 
@@ -19,6 +19,8 @@ import { parseHocon } from "./agentify-website/runtime/hocon.js";
 
 const NETWORK = "ask_the_sender";
 const LIAISON = "sender_liaison";
+// The liaison's instruction line that names the desks, as deskLine writes it.
+const DESK_LINE = /^- (?:For |No company ).*call nothing\.$/m;
 const BUILD = fileURLToPath(new URL("./agentify-website/scripts/build_network.mjs", import.meta.url));
 
 /**
@@ -41,12 +43,24 @@ export function compileDirectory(directory) {
     }
     compiled.desks.push(entry.desk);
     // The consent card's name: the organisation without a note in brackets, as the checker names it.
-    compiled.labels[entry.desk] = String(entry.facts.organisation).replace(/\s*\(.*\)\s*$/, "");
+    // It is crawled text that goes into the liaison's instructions, so it is kept on one line.
+    compiled.labels[entry.desk] = String(entry.facts.organisation).replace(/\s*\(.*\)\s*$/, "").replace(/[\s\p{Cc}\p{Cf}]+/gu, " ").trim();
     if (!compiled.peers.includes(url.origin)) {
       compiled.peers.push(url.origin);
     }
   }
   return compiled;
+}
+
+/**
+ * Write the liaison's instruction line that says which desk to call for which company.
+ *
+ * :param compiled: The result of compileDirectory.
+ * :return: The line; the runtime names each desk tool by the last part of its URL.
+ */
+export function deskLine(compiled) {
+  const calls = compiled.desks.map((url) => `For ${compiled.labels[url]}, call ${new URL(url).pathname.split("/").pop()}.`);
+  return calls.length ? `- ${calls.join(" ")} Any other company has no desk: say so and call nothing.` : "- No company has a desk yet: say so and call nothing.";
 }
 
 /**
@@ -65,14 +79,22 @@ export function applyCompiled(hocon, manifest, compiled) {
   if (liaison < 0) {
     throw new Error(`The network has no agent named ${LIAISON}.`);
   }
+  const old = DESK_LINE.exec(text.slice(liaison));
+  if (old === null) {
+    throw new Error(`The ${LIAISON} agent has no desk line ("- For <company>, call <desk>. ... call nothing.").`);
+  }
+  const line = deskLine(compiled);
+  text = text.slice(0, liaison + old.index) + line + text.slice(liaison + old.index + old[0].length);
   text = replaceBlock(text, /^([ \t]*)"tools"\s*[:=]\s*\[/m, liaison, compiled.desks.map((url) => JSON.stringify(url)), "[", "]");
 
-  // Self-check: the parsed network must differ only in the two places just written.
+  // Self-check: the parsed network must differ only in the places just written.
   const expected = parseHocon(hocon);
+  const agent = expected.tools.find((tool) => tool.name === LIAISON);
   expected.link_labels = compiled.labels;
-  expected.tools.find((agent) => agent.name === LIAISON).tools = compiled.desks;
+  agent.tools = compiled.desks;
+  agent.instructions = agent.instructions.replace(old[0], line);
   if (JSON.stringify(parseHocon(text)) !== JSON.stringify(expected)) {
-    throw new Error("The rewrite would change more than link_labels and the liaison's tools. Check the HOCON layout.");
+    throw new Error("The rewrite would change more than link_labels and the liaison's tools and desk line. Check the HOCON layout.");
   }
   const doc = JSON.parse(manifest);
   doc.allowed_peers = compiled.peers;

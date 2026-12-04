@@ -6,6 +6,6 @@
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
     "crawl": "node crawl.mjs",
-    "compile": "node compile.mjs"
+    "compile": "node ../tools/compile_directory.mjs"
   }
 }
