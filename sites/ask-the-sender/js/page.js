@@ -43,6 +43,12 @@ export class App {
     this.domainList = doc.getElementById("verdict-domain-list");
     this.note = doc.getElementById("verdict-note");
     this.advice = doc.getElementById("verdict-advice");
+    this.desk = doc.getElementById("verdict-desk");
+    this.deskConsent = doc.getElementById("verdict-desk-consent");
+    this.deskAsk = doc.getElementById("verdict-desk-ask");
+    this.deskAnswers = doc.getElementById("verdict-desk-answers");
+    this.deskQuestion = null;
+    this.deskAsk.addEventListener("click", this.askDesk.bind(this));
     this.form.addEventListener("submit", this.onSubmit.bind(this));
     for (const id of Object.keys(App.SAMPLES)) {
       doc.getElementById(id).addEventListener("click", this.onSample.bind(this, id));
@@ -114,7 +120,7 @@ export class App {
     const company = result.company;
     if (company) {
       const trust = company.trust === "published" ? "its own Sender Desk" : "official domains listed by the community, not by the brand";
-      const desk = company.desk ? " It has a Sender Desk: the assistant below can ask it, after you agree." : "";
+      const desk = company.desk ? " It has a Sender Desk: ask it below, with no AI key, or through the assistant." : "";
       this.company.textContent = `The message claims to be from ${company.name}, because ${company.found_by}. Its facts come from ${trust}.${desk}`;
     } else {
       this.company.textContent = "The message names no company in the Sender Desk directory.";
@@ -141,6 +147,7 @@ export class App {
     }
     this.domainList.replaceChildren(...buttons);
     this.domains.hidden = buttons.length === 0;
+    this.showDesk(result);
     this.note.textContent = result.note || "";
     this.note.hidden = !result.note;
     this.advice.textContent = result.advice;
@@ -187,6 +194,165 @@ export class App {
     }
     const age = `${result.days} day${result.days === 1 ? "" : "s"} ago`;
     answer.textContent = `${result.domain} was registered on ${result.date}, ${age}.${result.days < 90 ? " A new domain is a common sign of a scam site." : ""}`;
+  }
+
+  /**
+   * Show the "Ask the company directly" part when the company has a published Sender Desk
+   * and the message holds a value the desk can check.
+   *
+   * :param result: The result of Checker.check().
+   */
+  showDesk(result) {
+    const company = result.company;
+    const published = company?.trust === "published" && String(company.desk).startsWith("https://");
+    // As with the assistant's liaison, only references and link domains leave the page:
+    // never phone numbers, which may be the visitor's own.
+    const references = published ? result.found.references.slice(0, 3) : [];
+    const contacts = published ? [...new Set(result.found.links)].slice(0, 3) : [];
+    this.deskQuestion = published && references.length + contacts.length > 0
+      ? { name: company.name, base: App.deskBase(company.desk), references, contacts }
+      : null;
+    this.desk.hidden = !this.deskQuestion;
+    this.deskAnswers.replaceChildren();
+    this.deskAsk.disabled = false;
+    if (this.deskQuestion) {
+      const { name, base, references: refs, contacts: values } = this.deskQuestion;
+      this.deskConsent.textContent = `Pressing the button sends only ${new Intl.ListFormat("en").format([...refs, ...values])} to ${name}'s own Sender Desk at ${new URL(base).origin}, through its action bridge. Nothing else of the message leaves this page.`;
+      this.deskAsk.textContent = `Ask ${name}`;
+    }
+  }
+
+  /**
+   * The site folder of a desk: its network URL without the network name.
+   *
+   * :param desk: The desk URL from the directory, such as https://example.github.io/parcel_desk.
+   * :return: The folder URL, ending in "/".
+   */
+  static deskBase(desk) {
+    return new URL("./", desk).href;
+  }
+
+  /**
+   * Open the desk's action bridge in a hidden frame, as the runtime does for partner reads.
+   *
+   * :param base: The desk's site folder.
+   * :return: A promise of a connected ActionBridgeClient.
+   */
+  static async connectDesk(base) {
+    const { ActionBridgeClient, sameOriginAsset } = await import("../runtime/action-transport.js");
+    const manifest = await (await fetch(new URL("agent-manifest.json", base))).json();
+    if (!manifest.actions?.bridge) {
+      throw new Error("This desk shares no action bridge.");
+    }
+    const client = new ActionBridgeClient(sameOriginAsset(base, manifest.actions.bridge), manifest.brand);
+    await client.connect();
+    return client;
+  }
+
+  /**
+   * Pick the desk reads to call: check_contact for each link domain, and the desk's own
+   * reference read (such as check_reference or check_notice, one required field) for each
+   * reference.
+   *
+   * :param catalog: The reads the bridge shares.
+   * :param question: {references, contacts}.
+   * :return: [action name, arguments, the value asked about] per call.
+   */
+  static deskCalls(catalog, question) {
+    const reads = (Array.isArray(catalog) ? catalog : []).filter((action) => action?.effect === "read");
+    const calls = [];
+    if (reads.some((action) => action.name === "check_contact")) {
+      for (const value of question.contacts) {
+        calls.push(["check_contact", { value }, value]);
+      }
+    }
+    const own = reads.filter((action) => !["check_contact", "get_sender_facts"].includes(action.name)
+      && action.inputSchema?.required?.length === 1);
+    for (const reference of question.references) {
+      for (const action of own) {
+        calls.push([action.name, { [action.inputSchema.required[0]]: reference }, reference]);
+      }
+    }
+    return calls;
+  }
+
+  /**
+   * Put one desk reply into a plain sentence. Every value is shown as text, never as markup.
+   *
+   * :param company: The company's name.
+   * :param value: The value asked about.
+   * :param reply: The desk's reply.
+   * :return: The sentence.
+   */
+  static deskAnswer(company, value, reply) {
+    const text = (part) => String(part).slice(0, 300);
+    const sentence = (part) => (/[.!?]$/.test(text(part)) ? text(part) : `${text(part)}.`);
+    if (!reply || typeof reply !== "object" || reply.ok === false) {
+      return `${value}: the desk could not check it.${reply?.reason ? ` ${sentence(reply.reason)}` : ""}`;
+    }
+    if (typeof reply.belongs === "boolean") {
+      if (reply.belongs) {
+        return `${value}: ${company} says this is its own.`;
+      }
+      const official = Array.isArray(reply.official) && reply.official.length ? ` Its own: ${text(reply.official.join(", "))}.` : "";
+      return `${value}: ${company} says this is not its own.${official}`;
+    }
+    if (reply.exists === false) {
+      return `${value}: ${reply.note ? sentence(reply.note) : `${company} has no record of it.`}`;
+    }
+    const parts = [reply.status, reply.notice];
+    if (reply.fee_due === false) {
+      parts.push("No fee is due");
+    } else if (reply.fee_due === true) {
+      parts.push(`Due: ${reply.fee || "a fee"}`, reply.how_to_pay);
+    }
+    parts.push(reply.what_to_do);
+    return `${value}: ${company} says: ${parts.filter(Boolean).map(sentence).join(" ")}`;
+  }
+
+  /**
+   * Ask the company's own Sender Desk about the message's values, only because the visitor
+   * pressed the button that names them. Needs no model and no key.
+   *
+   * :return: A promise that settles once the answers are shown.
+   */
+  async askDesk() {
+    const question = this.deskQuestion;
+    if (!question) {
+      return;
+    }
+    const show = (...lines) => {
+      if (this.deskQuestion === question) {
+        this.deskAnswers.replaceChildren(...lines.map((line) => {
+          const item = this.doc.createElement("li");
+          item.textContent = line;
+          return item;
+        }));
+      }
+    };
+    this.deskAsk.disabled = true;
+    show(`Asking ${question.name}'s Sender Desk…`);
+    let client = null;
+    try {
+      client = await App.connectDesk(question.base);
+      const calls = App.deskCalls(await client.request("catalog"), question);
+      if (!calls.length) {
+        throw new Error("The desk shares no read for these values.");
+      }
+      const answers = [];
+      for (const [name, args, value] of calls) {
+        const reply = await client.request("execute", { name, args, requestId: crypto.randomUUID() });
+        answers.push(App.deskAnswer(question.name, value, reply));
+      }
+      show(...answers);
+    } catch (error) {
+      show(`The desk did not answer: ${error.message} The verdict above still stands.`);
+    } finally {
+      client?.dispose();
+      if (this.deskQuestion === question) {
+        this.deskAsk.disabled = false;
+      }
+    }
   }
 }
 
