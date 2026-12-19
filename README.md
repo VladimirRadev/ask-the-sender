@@ -33,7 +33,7 @@ All three serve `agent-manifest.json` at their root and run on free GitHub Pages
 
 | Criterion | Where to see it |
 | --- | --- |
-| **Technological implementation** | Three sites on three origins, each with its own manifest and network. The official Stage 1 script, `conformance/check_site.mjs`, gives **Result: PASS** on all three, with a real model request through OpenRouter ([output](#stage-1-conformance)). The company's desk is reached two ways: as a partner agent network after a consent card (`allowed_peers`, closed `peer_policy`), and with no model at all through its official action bridge. 154 unit tests; a nightly crawl re-checks every desk against rules V1-V14. |
+| **Technological implementation** | Three sites on three origins, each with its own manifest and network. The official Stage 1 script, `conformance/check_site.mjs`, gives **Result: PASS** on all three, with a real model request through OpenRouter ([output](#stage-1-conformance)). The company's desk is reached two ways: as a partner agent network after a consent card (`allowed_peers`, closed `peer_policy`), and with no model at all through its official action bridge. 158 unit tests; a nightly crawl re-checks every desk against rules V1-V14. |
 | **Design** | One paste box and one verdict in plain words, each reason quoting the exact words. Works with no key and no sign-in; the assistant adds an explanation in the visitor's language. Directory page, kit page, two complete demo company sites, keyboard focus and live regions. |
 | **Potential impact** | Fake parcel texts with a small "redelivery fee" were the most reported US text scam of 2024, and text scams cost $470 million that year ([FTC](https://www.ftc.gov/news-events/news/press-releases/2025/04/new-ftc-data-show-top-text-message-scams-2024-overall-losses-text-scams-hit-470-million)). The check works today for any message (lookalike domains, shorteners, reserved names, domain age) and grows with every company that adds a desk. **Community tools:** the [Sender Desk kit](kit/sender-desk/) (one folder), its validator, the crawler, and a check every agentic site can call. |
 | **Quality of the idea** | The claimed sender answers for itself, from its own domain, so identity comes from the web's own structure instead of a central blocklist. |
@@ -44,7 +44,7 @@ All three serve `agent-manifest.json` at their root and run on free GitHub Pages
   verdict as the plain scam (button **Text with a note to AI**); the model only explains the code's result.
 - **The message never reaches the company.** The agent that talks to desks, `sender_liaison`, receives four fields
   (company, reference, link domain, what is asked) and never the chat, and is told never to send a name or a phone
-  number. The no-key button enforces this in code: it sends only references and link domains.
+  number. The no-key button enforces this in code: it sends only references and the domains of links and email addresses.
 - **Consent before every contact.** The runtime shows a card with the desk's origin and the exact request; the no-key
   button lists every value it sends.
 - **Desks only read.** Every desk action is a read on public facts; no action changes anything.
@@ -133,7 +133,7 @@ with a scripted model.
 - **The chat** (your messages, and any message you paste into it) goes to the AI provider you choose in the settings,
   with your key.
 - **A company's desk** receives only the request shown on the consent card, after you allow it.
-- **The Ask button under the verdict** sends only the references and link domains it names to the company's desk,
+- **The Ask button under the verdict** sends only the references and the link and email domains it names to the company's desk,
   through the desk's action bridge in a hidden frame. No model and no key are involved.
 - **The domain-age button** contacts IANA (`data.iana.org`) to find the registry for the domain's ending, then sends
   the domain to that registry. Sites on shared hosting services, such as github.io, get a plain answer and send

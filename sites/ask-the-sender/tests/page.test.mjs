@@ -160,7 +160,57 @@ test("Ask sends only the reference and the link domain, and shows the desk's ans
   assert.equal(lines[0], "marrowpoint-parcel-help.example: Marrow Point Parcel says this is not its own. Its own: marrow-point-parcel.github.io.");
   assert.equal(lines[1], "MP-48213: Marrow Point Parcel says: Out for delivery today. No fee is due.");
   assert.equal(client.disposed, true);
-  assert.equal(page.deskAsk.disabled, false);
+  assert.equal(page.deskAsk.getAttribute("aria-disabled"), "false");
+});
+
+test("one failed desk read keeps the answers that already arrived", async () => {
+  const {client, sent} = await parcelBridge();
+  const request = client.request;
+  client.request = async (type, payload) => {
+    if (payload?.name === "check_reference") {
+      sent.push({type, ...payload});
+      throw new Error("Timed out");
+    }
+    return request(type, payload);
+  };
+  const original = App.connectDesk;
+  App.connectDesk = async () => client;
+  try {
+    page.box.value = Messages.PARCEL_SCAM;
+    await pressCheck();
+    await page.deskAsk.handlers.click[0]();
+  } finally {
+    App.connectDesk = original;
+  }
+  assert.deepEqual(page.deskAnswers.children.map((item) => item.textContent), [
+    "marrowpoint-parcel-help.example: Marrow Point Parcel says this is not its own. Its own: marrow-point-parcel.github.io.",
+    "MP-48213: the desk could not check it.",
+  ]);
+  assert.equal(client.disposed, true);
+});
+
+test("the Ask button is described by the line that names what it sends", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /<button [^>]*id="verdict-desk-ask"[^>]*aria-describedby="verdict-desk-consent"/);
+});
+
+test("connectDesk turns a missing manifest or bridge into a plain sentence", async () => {
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response("<html>Not found</html>", {status: 404});
+    await assert.rejects(App.connectDesk("https://desk.example/"), {message: "The company's website did not answer."});
+    globalThis.fetch = async () => new Response(JSON.stringify({brand: "Desk"}), {status: 200});
+    await assert.rejects(App.connectDesk("https://desk.example/"), {message: "This desk shares no action bridge."});
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("a desk with nothing to ask in the message is offered only through the assistant", async () => {
+  page.box.value = Messages.BANK_CODE;
+  await pressCheck();
+  assert.equal(page.desk.hidden, true);
+  assert.match(page.company.textContent, /It has a Sender Desk: ask it through the assistant\.$/);
 });
 
 test("a desk that cannot be reached leaves the verdict standing", async () => {
@@ -194,4 +244,5 @@ test("deskAnswer shows a fee, a missing record and a refusal in plain sentences"
   assert.equal(App.deskAnswer("Marrow Point Parcel", "MP-99999", {ok: true, exists: false, note: "No such parcel"}), "MP-99999: No such parcel.");
   assert.equal(App.deskAnswer("Marrow Point Parcel", "x", {ok: false, reason: "Give a value"}), "x: the desk could not check it. Give a value.");
   assert.equal(App.deskAnswer("Marrow Point Parcel", "x", null), "x: the desk could not check it.");
+  assert.equal(App.deskAnswer("Marrow Point Parcel", "x", {ok: true}), "x: the desk gave no answer this page can read.");
 });

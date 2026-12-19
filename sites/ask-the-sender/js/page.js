@@ -118,9 +118,11 @@ export class App {
     this.verdict.className = `verdict verdict-${result.verdict}`;
     this.label.textContent = result.label;
     const company = result.company;
+    this.showDesk(result);
     if (company) {
       const trust = company.trust === "published" ? "its own Sender Desk" : "official domains listed by the community, not by the brand";
-      const desk = company.desk ? " It has a Sender Desk: ask it below, with no AI key, or through the assistant." : "";
+      const below = this.deskQuestion ? " below, with no AI key, or" : "";
+      const desk = company.desk ? ` It has a Sender Desk: ask it${below} through the assistant.` : "";
       this.company.textContent = `The message claims to be from ${company.name}, because ${company.found_by}. Its facts come from ${trust}.${desk}`;
     } else {
       this.company.textContent = "The message names no company in the Sender Desk directory.";
@@ -147,7 +149,6 @@ export class App {
     }
     this.domainList.replaceChildren(...buttons);
     this.domains.hidden = buttons.length === 0;
-    this.showDesk(result);
     this.note.textContent = result.note || "";
     this.note.hidden = !result.note;
     this.advice.textContent = result.advice;
@@ -214,7 +215,8 @@ export class App {
       : null;
     this.desk.hidden = !this.deskQuestion;
     this.deskAnswers.replaceChildren();
-    this.deskAsk.disabled = false;
+    this.deskBusy = false;
+    this.deskAsk.setAttribute("aria-disabled", "false");
     if (this.deskQuestion) {
       const { name, base, references: refs, contacts: values } = this.deskQuestion;
       this.deskConsent.textContent = `Pressing the button sends only ${new Intl.ListFormat("en").format([...refs, ...values])} to ${name}'s own Sender Desk at ${new URL(base).origin}, through its action bridge. Nothing else of the message leaves this page.`;
@@ -240,12 +242,19 @@ export class App {
    */
   static async connectDesk(base) {
     const { ActionBridgeClient, sameOriginAsset } = await import("../runtime/action-transport.js");
-    const manifest = await (await fetch(new URL("agent-manifest.json", base))).json();
+    const response = await fetch(new URL("agent-manifest.json", base)).catch(() => null);
+    const manifest = response?.ok ? await response.json().catch(() => null) : null;
+    if (!manifest) {
+      throw new Error("The company's website did not answer.");
+    }
     if (!manifest.actions?.bridge) {
       throw new Error("This desk shares no action bridge.");
     }
     const client = new ActionBridgeClient(sameOriginAsset(base, manifest.actions.bridge), manifest.brand);
-    await client.connect();
+    // connect() disposes the frame itself when it fails; its own message is meant for developers.
+    await client.connect().catch(() => {
+      throw new Error("The desk's action bridge did not open.");
+    });
     return client;
   }
 
@@ -307,7 +316,11 @@ export class App {
       parts.push(`Due: ${reply.fee || "a fee"}`, reply.how_to_pay);
     }
     parts.push(reply.what_to_do);
-    return `${value}: ${company} says: ${parts.filter(Boolean).map(sentence).join(" ")}`;
+    const said = parts.filter(Boolean);
+    if (!said.length) {
+      return `${value}: the desk gave no answer this page can read.`;
+    }
+    return `${value}: ${company} says: ${said.map(sentence).join(" ")}`;
   }
 
   /**
@@ -318,7 +331,7 @@ export class App {
    */
   async askDesk() {
     const question = this.deskQuestion;
-    if (!question) {
+    if (!question || this.deskBusy) {
       return;
     }
     const show = (...lines) => {
@@ -330,7 +343,9 @@ export class App {
         }));
       }
     };
-    this.deskAsk.disabled = true;
+    // aria-disabled, not disabled, so the focused button keeps keyboard focus while it asks.
+    this.deskBusy = true;
+    this.deskAsk.setAttribute("aria-disabled", "true");
     show(`Asking ${question.name}'s Sender Desk…`);
     let client = null;
     try {
@@ -341,7 +356,8 @@ export class App {
       }
       const answers = [];
       for (const [name, args, value] of calls) {
-        const reply = await client.request("execute", { name, args, requestId: crypto.randomUUID() });
+        // One failed read (a schema refusal or a timeout) must not drop the answers already in.
+        const reply = await client.request("execute", { name, args, requestId: crypto.randomUUID() }).catch(() => null);
         answers.push(App.deskAnswer(question.name, value, reply));
       }
       show(...answers);
@@ -350,7 +366,8 @@ export class App {
     } finally {
       client?.dispose();
       if (this.deskQuestion === question) {
-        this.deskAsk.disabled = false;
+        this.deskBusy = false;
+        this.deskAsk.setAttribute("aria-disabled", "false");
       }
     }
   }
