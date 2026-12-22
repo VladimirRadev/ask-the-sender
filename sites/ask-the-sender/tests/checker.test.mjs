@@ -274,3 +274,34 @@ test("curated brand names match only in their own case, and only at the start of
   assert.equal(purchase.verdict, "cannot_tell");
   assert.ok(rules(real("Chase: unlock your card at https://secure-chase-login.top/")).includes("lookalike"));
 });
+
+// The rules added on 22 Dec after the run on real texts (proof/): set A showed what the checker missed.
+test("bad news with an unknown link is a warning sign, but not beside the company's own link", () => {
+  const evri = Checker.check("Evri: Sorry our driver missed you today. To rebook, proceed via: my.evri-rebook-slot.example", []);
+  assert.equal(evri.reasons.find((reason) => reason.rule === "problem_and_link").evidence, "missed you");
+  assert.equal(Checker.check("Sorry, we missed you today. We will try again tomorrow.", []).verdict, "cannot_tell");
+  assert.equal(check("Marrow Point Parcel: sorry, we missed you. New slot: https://marrow-point-parcel.github.io/track.html?ref=MP-48213").verdict, "matches");
+});
+
+test("a request for your details counts only beside an unknown link", () => {
+  const asked = Checker.check("Your parcel is at our sorting centre. Confirm your address here: https://track-post.top/x", []);
+  assert.equal(asked.reasons.find((reason) => reason.rule === "request").evidence, "Confirm your address");
+  assert.equal(Checker.check("Please update your address at the counter.", []).verdict, "cannot_tell");
+});
+
+test("words disguised with a look-alike letter are found, camel case and codes are not", () => {
+  for (const word of ["parceI", "deIivery", "PIease", "wiII", "del1vered"]) {
+    const result = Checker.check(`Your ${word} note`, []);
+    assert.equal(result.reasons.find((reason) => reason.rule === "disguised_word")?.evidence, word);
+  }
+  for (const word of ["IndusInd", "SImran", "MP-48213", "WiFi", "https://x.example/aIl", "FMPC1784760128", "Df9YrqIZHWd"]) {
+    assert.ok(!rules(Checker.check(`Your ${word} note`, [])).includes("disguised_word"), word);
+  }
+});
+
+test("a code given to you and cash at the door are not requests", () => {
+  for (const text of ["One Time Password is 249427. Do not share the OTP with anyone.", "Your verification code is 948889.", "Out for delivery today by an agent (PIN 173). Please pay Rs.319.0 by cash."]) {
+    assert.equal(Checker.check(text, []).verdict, "cannot_tell", text);
+  }
+  assert.deepEqual(Checker.check("Reply with your PIN to keep the card.", []).found.asks, ["code"]);
+});

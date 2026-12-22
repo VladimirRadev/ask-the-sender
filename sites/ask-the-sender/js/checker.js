@@ -37,9 +37,13 @@ export class Checker {
    * What a message can ask for. "never" finds the matching line in a company's never_asks.
    */
   static REQUESTS = [
-    {kind: "payment", text: "asks you to pay", pattern: /\b(?:pay|payment|fee|charge|outstanding (?:amount|balance)|settle)\b/i, never: /pay/i},
+    // Cash at the door is how real couriers are paid, so a "pay" with cash in its sentence is not counted.
+    {kind: "payment", text: "asks you to pay", pattern: /\b(?:pay(?!(?:[^.!?\n]|\.(?=\d)){0,40}\bcash\b)|(?:unpaid|outstanding|overdue|pending|remaining) (?:\w+ ){0,2}(?:fees?|charges?|amount|balance|payment|duty|tax)|fees?|(?:customs|shipping|delivery|redelivery|service) (?:charges?|costs?|payment)|settle(?:ment)?)\b/i, never: /pay/i},
     {kind: "card", text: "asks for card details", pattern: /\b(?:card (?:number|details)|cvv|cvc|expiry date|bank details)\b/i, never: /card/i},
-    {kind: "code", text: "asks for a PIN, a password or a one-time code", pattern: /\b(?:pin|one[- ]time (?:code|password|passcode)|otp|verification code|security code|passcode|password)\b/i, never: /\b(?:pin|code|password)\b/i},
+    // Only when the message wants the code from you: "Your PIN is 4821" gives one, "Reply with your PIN" asks for one.
+    {kind: "code", text: "asks for a PIN, a password or a one-time code", pattern: /(?<=\b(?:reply|respond|send|text|enter|give|provide|share|confirm|verify|tell|forward|submit|update)\b[^.!?\n]{0,60})\b(?:pin|one[- ]time (?:code|password|passcode)|otp|verification code|security code|passcode|password)\b/i, never: /\b(?:pin|code|password)\b/i},
+    // Harmless without a link, so check() counts it only beside a link that is not the company's own.
+    {kind: "details", text: "asks you to enter or confirm your details through a link", link: true, pattern: /\b(?:updat\w+|confirm\w*|verify|validate|provide|complete|fill(?:ing)?(?: in)?|correct)\b[^.!?\n]{0,40}\b(?:address|details|informations?|identity|account|activity|profile|kyc|pan ?card)\b/i, never: /\b(?:details|address)\b/i},
     {kind: "app", text: "asks you to install an app", pattern: /\b(?:install|download)\b[^.\n]{0,40}?\b(?:app|application|apk)\b|\.apk\b/i, never: /\bapp\b|install/i},
   ];
 
@@ -47,6 +51,18 @@ export class Checker {
    * Pressure to act before thinking.
    */
   static URGENCY = /\b(?:within \d+ (?:minutes?|hours?|days?)|immediately|urgent(?:ly)?|final (?:notice|warning|reminder)|last chance|act now|as soon as possible|asap|suspended|locked|blocked|deactivated|will be (?:returned|cancelled|canceled|closed|suspended|deleted|blocked))\b/i;
+
+  /**
+   * Bad news about a parcel or an account. Together with a link that is not known to be the
+   * company's own, it is the shape of most scam texts, and of some real ones.
+   */
+  static PROBLEM = /\b(?:missed (?:you|our|your)|(?:could|did|was|were) ?n[o'’]t (?:be |able |deliver|make |request |authori[sz]e )|attempted to deliver|(?:no ?one|nobody) was (?:at )?home|can ?not|can['’]t|unable|fail(?:ed|ure)|unsuccessful|incorrect|wrong|incomplete|invalid|on hold|hold (?:was|has been) placed|(?:be|been|will) (?:return|block)(?:ed)?|return to sender|suspended|locked|frozen|restricted|disabled|deactivated|unusual|suspicious|unauthori[sz]ed|fraud\w*|expired|not you|(?:was|were|did) ?n[o'’]t (?:you|authori[sz]ed)|not (?:made|done|authori[sz]ed|recogni[sz]ed?) by you|do not recogni[sz]e)\b/i;
+
+  /**
+   * A word with a capital I for an l, or a 0 or 1 for a letter, such as "parceI" or
+   * "del1vered": a way past spam filters that no company needs.
+   */
+  static DISGUISED = /(?<![\w./@-])(?:[A-Za-z][a-z]*[a-z]I+(?:[aeiouy][a-z]*)?|[A-Z]I[aeiouy][a-z]{2,}|[a-z]{2,}[01][a-z]{2,})(?![\w/@-]|\.\w)/;
 
   /**
    * A request after one of these words in the same clause is a statement, such as "we will
@@ -163,10 +179,19 @@ export class Checker {
         reasons.push({rule: "shortener", text: `${link.host} is a link shortener, which hides where the link really goes.`, evidence: link.raw});
       }
     }
+    const unknown = found.links.some((link) => !entry || !Checker.isOfficial(entry.facts.domains || [], link.host));
     for (const asked of found.requests) {
-      if (!asked.contradicted) {
+      if (!asked.contradicted && (unknown || !asked.request.link)) {
         reasons.push({rule: "request", text: `The message ${asked.request.text}.`, evidence: asked.evidence});
       }
+    }
+    const problem = unknown && Checker.PROBLEM.exec(text);
+    if (problem) {
+      reasons.push({rule: "problem_and_link", text: "The message tells you about a problem and gives you a link for it. Scam texts work like that, and some real ones do too.", evidence: problem[0]});
+    }
+    const disguised = Checker.DISGUISED.exec(text);
+    if (disguised) {
+      reasons.push({rule: "disguised_word", text: "A word is written with a look-alike letter or digit, a trick to get past spam filters.", evidence: disguised[0]});
     }
     const urgency = Checker.URGENCY.exec(text);
     if (urgency) {
