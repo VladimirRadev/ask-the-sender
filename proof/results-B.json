@@ -1,0 +1,1478 @@
+{
+ "set": "B",
+ "groups": {
+  "scam-delivery": {
+   "texts": 55,
+   "right": 44
+  },
+  "scam-bank": {
+   "texts": 45,
+   "right": 31
+  },
+  "real-delivery": {
+   "texts": 49,
+   "right": 40
+  },
+  "real-bank": {
+   "texts": 51,
+   "right": 40
+  }
+ },
+ "results": [
+  {
+   "id": "B-scam-delivery-01",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-02",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-03",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-delivery-04",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link",
+    "disguised_word"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-05",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-06",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "lookalike",
+    "request"
+   ],
+   "company": "UPS",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-delivery-07",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": [],
+   "company": "USPS",
+   "link_not_official": false
+  },
+  {
+   "id": "B-scam-delivery-08",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-09",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-delivery-10",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-delivery-11",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-12",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-13",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-14",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "request"
+   ],
+   "company": "DHL",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-delivery-15",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-16",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-17",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-18",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-19",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-20",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-21",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-22",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "shortener"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-23",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-delivery-24",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "shortener",
+    "problem_and_link"
+   ],
+   "company": "DHL",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-delivery-25",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-26",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "request",
+    "disguised_word"
+   ],
+   "company": "USPS",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-delivery-27",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link",
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-28",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-29",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-delivery-30",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link",
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-31",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-32",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-33",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "shortener",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-34",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "shortener",
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-35",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-36",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-delivery-37",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-38",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-delivery-39",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-40",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-41",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-delivery-42",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-43",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-44",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "request"
+   ],
+   "company": "USPS",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-delivery-45",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "request",
+    "problem_and_link"
+   ],
+   "company": "USPS",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-delivery-46",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-47",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-48",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official"
+   ],
+   "company": "DHL",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-delivery-49",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-50",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-51",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-52",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-scam-delivery-53",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "lookalike",
+    "problem_and_link"
+   ],
+   "company": "USPS",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-delivery-54",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-delivery-55",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-01",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-02",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-bank-03",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-04",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "request"
+   ],
+   "company": "Chase",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-bank-05",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-06",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-07",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-08",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-09",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-10",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-11",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-12",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link",
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-scam-bank-13",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link",
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-scam-bank-14",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-15",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-16",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-17",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-18",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-19",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-20",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link",
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-scam-bank-21",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-22",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-bank-23",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-24",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-25",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link",
+    "disguised_word"
+   ]
+  },
+  {
+   "id": "B-scam-bank-26",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-bank-27",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-28",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-29",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-30",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-bank-31",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-32",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-33",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "problem_and_link"
+   ],
+   "company": "Wells Fargo",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-bank-34",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-scam-bank-35",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-36",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link",
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-scam-bank-37",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-38",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "link_not_official",
+    "lookalike",
+    "problem_and_link"
+   ],
+   "company": "Wells Fargo",
+   "link_not_official": true
+  },
+  {
+   "id": "B-scam-bank-39",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-40",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-41",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-42",
+   "right": false,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-scam-bank-43",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-44",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-scam-bank-45",
+   "right": true,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-real-delivery-01",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-02",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-real-delivery-03",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-04",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-05",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-06",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-07",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-08",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-09",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-10",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-11",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-12",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-13",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-14",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-real-delivery-15",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-16",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-17",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-18",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-19",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-20",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-21",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-real-delivery-22",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-23",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-24",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-25",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-26",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-27",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-real-delivery-28",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-29",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-30",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-31",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-32",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link",
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-real-delivery-33",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-real-delivery-34",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-35",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-36",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-37",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-38",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-39",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-40",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-41",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-real-delivery-42",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-43",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-real-delivery-44",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-45",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-46",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-47",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-48",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-delivery-49",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-real-bank-01",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-02",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-03",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-04",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-real-bank-05",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-06",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-07",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-08",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-09",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-real-bank-10",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-11",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-12",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-real-bank-13",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-14",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "request",
+    "urgency"
+   ]
+  },
+  {
+   "id": "B-real-bank-15",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-16",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-17",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-18",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "shortener",
+    "request"
+   ]
+  },
+  {
+   "id": "B-real-bank-19",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-20",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-21",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-22",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-23",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-24",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-25",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-26",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-27",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-28",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-29",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-30",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-real-bank-31",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-32",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-33",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-34",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-real-bank-35",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-36",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "shortener"
+   ]
+  },
+  {
+   "id": "B-real-bank-37",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-38",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-39",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "problem_and_link"
+   ]
+  },
+  {
+   "id": "B-real-bank-40",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "shortener"
+   ]
+  },
+  {
+   "id": "B-real-bank-41",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-42",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-43",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-44",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-45",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-46",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-47",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-48",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-49",
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
+  },
+  {
+   "id": "B-real-bank-50",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  },
+  {
+   "id": "B-real-bank-51",
+   "right": true,
+   "verdict": "cannot_tell",
+   "rules": []
+  }
+ ]
+}

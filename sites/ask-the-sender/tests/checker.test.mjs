@@ -305,3 +305,8 @@ test("a code given to you and cash at the door are not requests", () => {
   }
   assert.deepEqual(Checker.check("Reply with your PIN to keep the card.", []).found.asks, ["code"]);
 });
+
+test("a link glued to the word before it is read", () => {
+  assert.deepEqual(Checker.check("Wrong info. visit:zeyystr.example/3hF to receive your parcel", []).found.links, ["zeyystr.example"]);
+  assert.deepEqual(Checker.check("Mail:help@zeyystr.example now", []).found.links, ["zeyystr.example"]);
+});

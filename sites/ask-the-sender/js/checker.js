@@ -276,7 +276,8 @@ export class Checker {
     }
     for (const match of text.matchAll(/\S+/g)) {
       if (!match[0].includes("://")) {
-        candidates.push({index: match.index, raw: match[0].replace(/^[("'<[]+|[)"'>\].,;:!?]+$/g, "")});
+        // "visit:help.example/x" is a link glued to the word before it.
+        candidates.push({index: match.index, raw: match[0].replace(/^(?:[a-z]+:)?[("'<[]*|[)"'>\].,;:!?]+$/gi, "")});
       }
     }
     const links = [];
