@@ -40,7 +40,7 @@
 
           <div class="middle">
             <button type="button" id="ask-button" aria-describedby="ask-sends">Ask Marrow Point Parcel</button>
-            <p id="ask-sends">Sends the company only the parcel number and the link's address. No key, no account.</p>
+            <p id="ask-sends">Contacts marrow-point-parcel.github.io and sends it only the parcel number and the link's address. No key, no account.</p>
           </div>
 
           <div class="side side-company">
@@ -50,8 +50,10 @@
                 <span class="tag">Invented demo company</span>
               </figcaption>
               <div class="browser-page">
-                <!-- The company's real page, from its own address. inert: it is a view here; the link above opens it. -->
-                <iframe id="company-page" src="https://marrow-point-parcel.github.io/track.html" title="Tracking page of Marrow Point Parcel" inert tabindex="-1"></iframe>
+                <!-- Until the button is pressed this is a picture: nothing is loaded from the company before the visitor
+                     asks. Then its real page opens over it, from its own address. inert: a view; the link above opens it. -->
+                <img src="img/marrow-point-parcel-page.webp" width="1076" height="980" alt="The tracking page of Marrow Point Parcel: Where is your parcel?">
+                <iframe id="company-page" title="Tracking page of Marrow Point Parcel" inert tabindex="-1"></iframe>
                 <p class="asked" id="ask-question" hidden></p>
               </div>
             </figure>

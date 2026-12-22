@@ -104,7 +104,10 @@ export class AskScene {
         throw new Error("It gave no answer this page can read.");
       }
       const [domain] = result.company.domains;
-      // The company's own page turns to the parcel it was asked about.
+      // The company's own page opens at the parcel it was asked about.
+      this.companyPage.addEventListener("load", () => {
+        this.companyPage.dataset.open = "true";
+      }, { once: true });
       this.companyPage.src = new URL(`track.html?ref=${encodeURIComponent(reference)}`, question.base).href;
       this.show(name, domain, answer, answers);
       this.scene.dataset.state = answer.belongs === null ? "unanswered" : "answered";
