@@ -53,6 +53,12 @@
             <p class="hint">Pressing a button sends that domain, and nothing else, to the public domain registry (RDAP). Scam sites are often only days old.</p>
             <ul id="verdict-domain-list"></ul>
           </div>
+          <div id="verdict-desk" hidden>
+            <h4>Ask the company directly, no AI key needed</h4>
+            <p id="verdict-desk-consent" class="hint"></p>
+            <button type="button" id="verdict-desk-ask" class="secondary" aria-describedby="verdict-desk-consent"></button>
+            <ul id="verdict-desk-answers" aria-live="polite"></ul>
+          </div>
           <p id="verdict-note" class="hint" hidden></p>
           <p id="verdict-advice" class="advice"></p>
         </div>

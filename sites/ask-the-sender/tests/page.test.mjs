@@ -103,3 +103,146 @@ test("the domain-age button asks the registry only when pressed, and shows its a
   assert.equal(answer.getAttribute("role"), "status");
   assert.equal(answer.textContent, "No public registry answers for names ending in .example.");
 });
+
+/**
+ * A stand-in for the desk's action bridge that answers with the parcel desk's real reads.
+ */
+async function parcelBridge() {
+  const { ACTIONS } = await import("../../marrow-point-parcel/site-actions.js");
+  const sent = [];
+  const client = {
+    disposed: false,
+    async request(type, payload) {
+      sent.push({type, ...payload});
+      if (type === "catalog") {
+        return ACTIONS.map(({name, inputSchema, effect}) => ({name, inputSchema, effect}));
+      }
+      return ACTIONS.find((action) => action.name === payload.name).execute(payload.args);
+    },
+    dispose() {
+      client.disposed = true;
+    },
+  };
+  return {client, sent};
+}
+
+test("a published desk gets an Ask button whose consent names every value it sends", async () => {
+  page.box.value = Messages.PARCEL_SCAM;
+  await pressCheck();
+  assert.equal(page.desk.hidden, false);
+  assert.equal(page.deskAsk.textContent, "Ask Marrow Point Parcel");
+  assert.equal(page.deskConsent.textContent, "Pressing the button sends only MP-48213 and marrowpoint-parcel-help.example to Marrow Point Parcel's own Sender Desk at https://marrow-point-parcel.github.io, through its action bridge. Nothing else of the message leaves this page.");
+});
+
+test("Ask sends only the reference and the link domain, and shows the desk's answers", async () => {
+  const {client, sent} = await parcelBridge();
+  const original = App.connectDesk;
+  let base = null;
+  App.connectDesk = async (url) => {
+    base = url;
+    return client;
+  };
+  try {
+    page.box.value = `${Messages.VISITOR_PRIVATE}\n${Messages.PARCEL_SCAM}`;
+    await pressCheck();
+    await page.deskAsk.handlers.click[0]();
+  } finally {
+    App.connectDesk = original;
+  }
+  assert.equal(base, "https://marrow-point-parcel.github.io/");
+  assert.deepEqual(sent.map(({type, name, args}) => [type, name, args]), [
+    ["catalog", undefined, undefined],
+    ["execute", "check_contact", {value: "marrowpoint-parcel-help.example"}],
+    ["execute", "check_reference", {reference: "MP-48213"}],
+  ]);
+  assert.ok(!JSON.stringify(sent).includes("900777"), "The visitor's own number must never reach the desk.");
+  const lines = page.deskAnswers.children.map((item) => item.textContent);
+  assert.equal(lines[0], "marrowpoint-parcel-help.example: Marrow Point Parcel says this is not its own. Its own: marrow-point-parcel.github.io.");
+  assert.equal(lines[1], "MP-48213: Marrow Point Parcel says: Out for delivery today. No fee is due.");
+  assert.equal(client.disposed, true);
+  assert.equal(page.deskAsk.getAttribute("aria-disabled"), "false");
+});
+
+test("one failed desk read keeps the answers that already arrived", async () => {
+  const {client, sent} = await parcelBridge();
+  const request = client.request;
+  client.request = async (type, payload) => {
+    if (payload?.name === "check_reference") {
+      sent.push({type, ...payload});
+      throw new Error("Timed out");
+    }
+    return request(type, payload);
+  };
+  const original = App.connectDesk;
+  App.connectDesk = async () => client;
+  try {
+    page.box.value = Messages.PARCEL_SCAM;
+    await pressCheck();
+    await page.deskAsk.handlers.click[0]();
+  } finally {
+    App.connectDesk = original;
+  }
+  assert.deepEqual(page.deskAnswers.children.map((item) => item.textContent), [
+    "marrowpoint-parcel-help.example: Marrow Point Parcel says this is not its own. Its own: marrow-point-parcel.github.io.",
+    "MP-48213: the desk could not check it.",
+  ]);
+  assert.equal(client.disposed, true);
+});
+
+test("the Ask button is described by the line that names what it sends", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /<button [^>]*id="verdict-desk-ask"[^>]*aria-describedby="verdict-desk-consent"/);
+});
+
+test("connectDesk turns a missing manifest or bridge into a plain sentence", async () => {
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response("<html>Not found</html>", {status: 404});
+    await assert.rejects(App.connectDesk("https://desk.example/"), {message: "The company's website did not answer."});
+    globalThis.fetch = async () => new Response(JSON.stringify({brand: "Desk"}), {status: 200});
+    await assert.rejects(App.connectDesk("https://desk.example/"), {message: "This desk shares no action bridge."});
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("a desk with nothing to ask in the message is offered only through the assistant", async () => {
+  page.box.value = Messages.BANK_CODE;
+  await pressCheck();
+  assert.equal(page.desk.hidden, true);
+  assert.match(page.company.textContent, /It has a Sender Desk: ask it through the assistant\.$/);
+});
+
+test("a desk that cannot be reached leaves the verdict standing", async () => {
+  const original = App.connectDesk;
+  App.connectDesk = async () => {
+    throw new Error("Action bridge unavailable.");
+  };
+  try {
+    page.box.value = Messages.PARCEL_SCAM;
+    await pressCheck();
+    await page.deskAsk.handlers.click[0]();
+  } finally {
+    App.connectDesk = original;
+  }
+  assert.deepEqual(page.deskAnswers.children.map((item) => item.textContent), ["The desk did not answer: Action bridge unavailable. The verdict above still stands."]);
+  assert.equal(page.label.textContent, "Not from Marrow Point Parcel");
+});
+
+test("a company without a published desk, or a message with nothing to ask, shows no Ask button", async () => {
+  page.box.value = Messages.CURATED_SCAM;
+  await pressCheck();
+  assert.equal(page.desk.hidden, true);
+  page.box.value = Messages.CARD_NO_LINK;
+  await pressCheck();
+  assert.equal(page.desk.hidden, true);
+});
+
+test("deskAnswer shows a fee, a missing record and a refusal in plain sentences", () => {
+  assert.equal(App.deskAnswer("Marrow Point Parcel", "MP-51990", {ok: true, exists: true, status: "Held at the depot", fee_due: true, fee: "3.20 EUR import duty", how_to_pay: "Pay at the counter."}),
+    "MP-51990: Marrow Point Parcel says: Held at the depot. Due: 3.20 EUR import duty. Pay at the counter.");
+  assert.equal(App.deskAnswer("Marrow Point Parcel", "MP-99999", {ok: true, exists: false, note: "No such parcel"}), "MP-99999: No such parcel.");
+  assert.equal(App.deskAnswer("Marrow Point Parcel", "x", {ok: false, reason: "Give a value"}), "x: the desk could not check it. Give a value.");
+  assert.equal(App.deskAnswer("Marrow Point Parcel", "x", null), "x: the desk could not check it.");
+  assert.equal(App.deskAnswer("Marrow Point Parcel", "x", {ok: true}), "x: the desk gave no answer this page can read.");
+});
