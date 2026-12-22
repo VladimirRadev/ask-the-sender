@@ -351,6 +351,7 @@ export class App {
     let client = null;
     let timer = null;
     let late = false;
+    let answers = [];
     const work = async () => {
       client = await App.connectDesk(question.base);
       if (late) {
@@ -362,17 +363,21 @@ export class App {
       if (!calls.length) {
         throw new Error("The desk shares no read for these values.");
       }
-      const answers = [];
-      for (const [name, args, value] of calls) {
+      answers = calls.map(([, , value]) => [value, null]);
+      for (const [index, [name, args]] of calls.entries()) {
         // One failed read (a schema refusal or a timeout) must not drop the answers already in.
-        const reply = await client.request("execute", { name, args, requestId: crypto.randomUUID() }).catch(() => null);
-        answers.push([value, reply]);
+        answers[index][1] = await client.request("execute", { name, args, requestId: crypto.randomUUID() }).catch(() => null);
       }
       return answers;
     };
     const limit = new Promise((resolve, reject) => {
       timer = setTimeout(() => {
         late = true;
+        if (answers.some(([, reply]) => reply)) {
+          // What the company has said so far still counts.
+          resolve(answers);
+          return;
+        }
         reject(new Error(`There was no answer within ${App.PATIENCE / 1000} seconds.`));
       }, App.PATIENCE);
     });

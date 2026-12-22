@@ -15,7 +15,7 @@
   },
   "real-bank": {
    "texts": 51,
-   "right": 40
+   "right": 39
   }
  },
  "results": [
@@ -556,6 +556,7 @@
    "right": true,
    "verdict": "warning",
    "rules": [
+    "request",
     "problem_and_link"
    ]
   },
@@ -1179,6 +1180,7 @@
    "right": false,
    "verdict": "warning",
    "rules": [
+    "request",
     "urgency"
    ]
   },
@@ -1482,9 +1484,11 @@
   },
   {
    "id": "B-real-bank-51",
-   "right": true,
-   "verdict": "cannot_tell",
-   "rules": []
+   "right": false,
+   "verdict": "warning",
+   "rules": [
+    "request"
+   ]
   }
  ]
 }

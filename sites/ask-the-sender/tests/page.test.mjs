@@ -273,3 +273,23 @@ test("a desk that is too slow is given up, and asked nothing afterwards", async 
   }
   assert.deepEqual([asked, disposed], [0, 1]);
 });
+
+test("an answer that is already in survives the time limit", async () => {
+  const original = App.connectDesk;
+  App.connectDesk = async () => ({
+    request: (method, call) => {
+      if (method === "catalog") {
+        return Promise.resolve([{name: "check_contact", effect: "read", inputSchema: {required: ["value"]}}, {name: "check_reference", effect: "read", inputSchema: {required: ["reference"]}}]);
+      }
+      return call.name === "check_contact" ? Promise.resolve({ok: true, belongs: false}) : new Promise(() => {});
+    },
+    dispose() {},
+  });
+  App.PATIENCE = 30;
+  try {
+    assert.deepEqual(await App.ask({name: "X", base: "https://desk.example/", references: ["MP-1"], contacts: ["a.example"]}), [["a.example", {ok: true, belongs: false}], ["MP-1", null]]);
+  } finally {
+    App.connectDesk = original;
+    App.PATIENCE = 15000;
+  }
+});

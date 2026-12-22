@@ -38,12 +38,12 @@ export class Checker {
    */
   static REQUESTS = [
     // Cash at the door is how real couriers are paid, so "pay ... by cash" is not counted.
-    {kind: "payment", text: "asks you to pay", pattern: /\b(?:pay(?!(?:[^.!?\n]|\.(?=\d)){0,40}(?:\b(?:by|in) cash\b|\(cash\b))|make (?:a|the|your|this) payment|(?:unpaid|outstanding|overdue|pending|remaining) (?:\w+ ){0,2}(?:fees?|charges?|amount|balance|payment|duty|tax)|fees?|(?:customs|shipping|delivery|redelivery|service) (?:charges?|costs?|payment)|settle(?:ment)?)\b/i, never: /pay/i},
-    // The word alone is a receipt as often as a request, so it counts only beside an unknown link.
+    {kind: "payment", text: "asks you to pay", pattern: /\b(?:pay(?!(?:[^.!?\n]|\.(?=\d)){0,40}(?:\b(?:by|in) cash\b|\(cash\b))|payments?(?!(?:[^.!?\n]|\.(?=\d)){0,60}\b(?:received|arrived|credited|reversed|successful(?:ly)?)\b)|(?:unpaid|outstanding|overdue|pending|remaining) (?:\w+ ){0,2}(?:fees?|charges?|amount|balance|payment|duty|tax)|fees?|(?:customs|shipping|delivery|redelivery|service) (?:charges?|costs?|payment)|settle(?:ment)?)\b/i, never: /pay/i},
+    // A receipt counts too when it comes with an unknown link.
     {kind: "payment", text: "speaks of a payment and gives you a link", link: true, pattern: /\bpayments?\b/i, never: /pay/i},
     {kind: "card", text: "asks for card details", pattern: /\b(?:card (?:number|details)|cvv|cvc|expiry date|bank details)\b/i, never: /card/i},
-    // Only when the message wants the code from you: "Your PIN is 4821" gives one, "Reply with your PIN" asks for one.
-    {kind: "code", text: "asks for a PIN, a password or a one-time code", pattern: /(?<=\b(?:reply|respond|send|text|enter|type|insert|give|provide|share|confirm|verify|tell|forward|submit|update|what|need|needs|require|requires|want)\b[^.!?\n]{0,60})\b(?:pin|one[- ]time (?:code|password|passcode)|otp|verification code|security code|passcode|password)\b|\b(?:pin|one[- ]time (?:code|password|passcode)|otp|verification code|security code|passcode|password)(?= (?:is |are )?(?:required|needed|necessary)\b)/i, never: /\b(?:pin|code|password)\b/i},
+    // Not when the message hands the code over: "4821 is your PIN", "OTP 295119", "the code is 4821", "the OTP is generated".
+    {kind: "code", text: "asks for a PIN, a password or a one-time code", pattern: /(?<!\b\d{3,8} is [^.!?\n]{0,60})\b(?:pin|one[- ]time (?:code|password|passcode)|otp|verification code|security code|passcode|password)\b(?!\W{0,4}\d{3,8}\b|[^.!?\n]{0,60}\bis (?:generated\b|\d{3,8}\b))/i, never: /\b(?:pin|code|password)\b/i},
     // Harmless without a link, so check() counts it only beside a link that is not the company's own.
     {kind: "details", text: "asks you to enter or confirm your details through a link", link: true, pattern: /\b(?:updat\w+|confirm\w*|verify|validate|provide|complete|fill(?:ing)?(?: in)?|correct)\b[^.!?\n]{0,40}\b(?:address|details|informations?|identity|account|activity|profile|kyc|pan ?card)\b/i, never: /\b(?:details|address)\b/i},
     {kind: "app", text: "asks you to install an app", pattern: /\b(?:install|download)\b[^.\n]{0,40}?\b(?:app|application|apk)\b|\.apk\b/i, never: /\bapp\b|install/i},
@@ -276,13 +276,11 @@ export class Checker {
     for (const match of text.matchAll(/https?:\/\/[^\s<>"'\])]+/gi)) {
       candidates.push({index: match.index, raw: match[0].replace(/[.,;:!?]+$/, "")});
     }
-    for (const match of text.matchAll(/\S+/g)) {
-      if (!match[0].includes("://")) {
-        // A colon before a letter glues words together, as in "visit:help.example/x" or "real.example:fake.example".
-        for (const word of match[0].split(/:(?=[\p{L}])/u)) {
-          candidates.push({index: match.index, raw: word.replace(/^[("'<[]+|[)"'>\].,;:!?]+$/g, "")});
-        }
-      }
+    // Spaces instead of the full links, so that a second address glued to one is still read and every index stays right.
+    const rest = text.replace(/https?:\/\/[^\s<>"'\])]+/gi, (link) => " ".repeat(link.length));
+    // A colon is a separator too, as in "visit:help.example/x", but not before a port.
+    for (const match of rest.matchAll(/(?:[^\s,;|:]|:(?=\d+(?:[/?#\s]|$)))+/g)) {
+      candidates.push({index: match.index, raw: match[0].replace(/^[("'<[]+|[)("'>\].!?]+$/g, "")});
     }
     const links = [];
     for (const {raw} of candidates.sort((a, b) => a.index - b.index)) {
