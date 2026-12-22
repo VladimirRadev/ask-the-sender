@@ -81,6 +81,15 @@ test("a company that does not answer gets no words put in its mouth", async () =
   }
 });
 
+test("a company that is too slow does not leave the button stuck", async () => {
+  AskScene.PATIENCE = 20;
+  const { scene, said } = await press(() => new Promise(() => {}));
+  AskScene.PATIENCE = 15000;
+  assert.equal(scene.scene.dataset.state, "unanswered");
+  assert.match(said, /There was no answer within 0\.02 seconds\. No answer is not a yes/);
+  assert.equal(scene.button.getAttribute("aria-disabled"), "false");
+});
+
 test("an answer about the parcel alone does not speak about the link", async () => {
   const { scene, said } = await press(async () => [[SCAM, null], ["MP-48213", TODAY]]);
   assert.equal(scene.scene.dataset.state, "unanswered");

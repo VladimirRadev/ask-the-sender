@@ -15,6 +15,11 @@ export class AskScene {
   static TRAVEL = 900;
 
   /**
+   * How long the page waits for the company, in milliseconds.
+   */
+  static PATIENCE = 15000;
+
+  /**
    * Find the scene's elements and connect its two buttons.
    *
    * :param doc: The page's document.
@@ -82,6 +87,7 @@ export class AskScene {
     this.reply.replaceChildren();
     const started = performance.now();
     let name = "The company";
+    let patience = null;
     try {
       const result = Checker.check(this.message.textContent, await Directory.entries());
       const question = App.questionFor(result);
@@ -94,7 +100,9 @@ export class AskScene {
       this.question.textContent = `Question from Ask the Sender: is ${link} yours? What about ${reference}?`;
       this.question.hidden = false;
       const [answers] = await Promise.all([
-        App.ask(question).finally(() => {
+        Promise.race([App.ask(question), new Promise((resolve, reject) => {
+          patience = setTimeout(() => reject(new Error(`There was no answer within ${AskScene.PATIENCE / 1000} seconds.`)), AskScene.PATIENCE);
+        })]).finally(() => {
           this.took = performance.now() - started;
         }),
         new Promise((resolve) => setTimeout(resolve, AskScene.TRAVEL)),
@@ -113,6 +121,7 @@ export class AskScene {
       this.show(name, "", { headline: `${name} did not answer.`, details: [`${error.message} No answer is not a yes: leave the link alone, and ask again.`], belongs: null }, null);
       this.scene.dataset.state = "unanswered";
     }
+    clearTimeout(patience);
     this.question.hidden = true;
     this.button.setAttribute("aria-disabled", "false");
     this.button.textContent = "Ask again";
