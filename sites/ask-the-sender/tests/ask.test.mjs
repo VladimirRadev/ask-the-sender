@@ -7,7 +7,8 @@ import { StubDocument } from "./stub_document.mjs";
 
 const HTML = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const DIRECTORY = await readFile(new URL("./fixtures/directory.json", import.meta.url), "utf8");
-globalThis.fetch = async () => new Response(DIRECTORY, { status: 200 });
+let trackPage = 200;
+globalThis.fetch = async (url) => (String(url).includes("track.html") ? new Response("", { status: trackPage }) : new Response(DIRECTORY, { status: 200 }));
 globalThis.document = StubDocument.fromHtml(HTML);
 const { App } = await import("../js/page.js");
 const { AskScene } = await import("../js/ask.js");
@@ -58,6 +59,15 @@ test("the button sends only the parcel number and the link's domain, and the car
   assert.equal(scene.passOn.hidden, false);
   assert.match(scene.passOnText.textContent, /It says: "This link is not ours\." .* So don't tap the link\.$/);
   assert.equal(scene.button.getAttribute("aria-disabled"), "false");
+});
+
+test("a missing tracking page leaves the picture in place and the answer on the phone", async () => {
+  trackPage = 404;
+  const { scene, said } = await press(async () => [[SCAM, NO], ["MP-48213", TODAY]]);
+  trackPage = 200;
+  assert.equal(scene.scene.dataset.state, "answered");
+  assert.match(said, /This link is not ours\./);
+  assert.equal(scene.companyPage.src, undefined);
 });
 
 test("a company that does not answer gets no words put in its mouth", async () => {
