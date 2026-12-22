@@ -255,3 +255,21 @@ test("a real company that gives no answers is said to have confirmed and denied 
   await pressCheck();
   assert.match(page.company.textContent, /nobody to ask\. Nobody has confirmed it or denied it\.$/);
 });
+
+test("a desk that is too slow is given up, and asked nothing afterwards", async () => {
+  const original = App.connectDesk;
+  let connect;
+  let asked = 0;
+  let disposed = 0;
+  App.connectDesk = () => new Promise((resolve) => { connect = resolve; });
+  App.PATIENCE = 20;
+  try {
+    await assert.rejects(App.ask({ name: "X", base: "https://desk.example/", references: [], contacts: ["a.example"] }), {message: "There was no answer within 0.02 seconds."});
+    connect({ request: async () => { asked += 1; }, dispose: () => { disposed += 1; } });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  } finally {
+    App.connectDesk = original;
+    App.PATIENCE = 15000;
+  }
+  assert.deepEqual([asked, disposed], [0, 1]);
+});

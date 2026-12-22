@@ -71,7 +71,7 @@
   {
    "group": "scam-delivery",
    "said": "cannot_tell",
-   "text": "Dear [name], Your package may not be delivered because of unpaid fees ### AED, to finish the process click here: ab[.]gl/…"
+   "text": "Dear [name], Your package may not be delivered because of unpaid fees #,## AED, to finish the process click here: ab[.]gl/…"
   },
   {
    "group": "scam-bank",
@@ -86,7 +86,7 @@
   {
    "group": "scam-bank",
    "said": "cannot_tell",
-   "text": "CommB: A transaction was performed using your debit card. You can secure or cancel request at commbank-helpservice[.]com route:5"
+   "text": "CommB: A transaction was performed using your debit card. You can secure or cancel request at commbank-helpservice[.]com route:#"
   },
   {
    "group": "scam-bank",
@@ -106,7 +106,7 @@
   {
    "group": "scam-bank",
    "said": "cannot_tell",
-   "text": "BofA : A withdrawal of $### was charge from your Checking_Account to Card**### .Please visit kamatic[.]com/… to review or cancel it"
+   "text": "BofA : A withdrawal of $#,###.## was charge from your Checking_Account to Card**### .Please visit kamatic[.]com/… to review or cancel it"
   },
   {
    "group": "scam-bank",
@@ -126,12 +126,12 @@
   {
    "group": "scam-bank",
    "said": "cannot_tell",
-   "text": "USD ###.10 has been sent via PAYID. To cancel visit: commbank-portal[.]com"
+   "text": "USD ###.## has been sent via PAYID. To cancel visit: commbank-portal[.]com"
   },
   {
    "group": "scam-bank",
    "said": "cannot_tell",
-   "text": "CommBank: New Mobile Update, visit via comm-mobileappupdate[.]com or we may restrict your app until further notice. (P3)"
+   "text": "CommBank: New Mobile Update, visit via comm-mobileappupdate[.]com or we may restrict your app until further notice. (P#)"
   },
   {
    "group": "scam-bank",
@@ -141,12 +141,12 @@
   {
    "group": "scam-bank",
    "said": "cannot_tell",
-   "text": "ANZ : MS [name] will be paid on 15/09 as directed. If you didn?t request this, cancel via: anz-secure[.]net"
+   "text": "ANZ : MS [name] will be paid on ##/## as directed. If you didn?t request this, cancel via: anz-secure[.]net"
   },
   {
    "group": "real-delivery",
    "said": "warning",
-   "text": "Flipkart Update: Delivery attempt for order of urban carrier Medium 4... was unsuccessful. Confirm delivery/cancel order here: fkrt[.]it/…"
+   "text": "Flipkart Update: Delivery attempt for order of urban carrier Medium #... was unsuccessful. Confirm delivery/cancel order here: fkrt[.]it/…"
   },
   {
    "group": "real-delivery",
@@ -171,7 +171,7 @@
   {
    "group": "real-delivery",
    "said": "warning",
-   "text": "Refund Unsuccessful: The Refund of Rs. ###.0 could not be completed based on the bank account details shared by you. Please update your bank account details by clicking here fkrt[.]it/… . The refund will be credited to your account within 1 business day once you've updated the details."
+   "text": "Refund Unsuccessful: The Refund of Rs. ###.# could not be completed based on the bank account details shared by you. Please update your bank account details by clicking here fkrt[.]it/… . The refund will be credited to your account within # business day once you've updated the details."
   },
   {
    "group": "real-delivery",
@@ -181,12 +181,12 @@
   {
    "group": "real-delivery",
    "said": "warning",
-   "text": "Delivery Failed: Sorry, We were unable to deliver your order. We'll be back with 1 Kook N Keech Marve.... Let us know if you have any feedback 1kx[.]in/… - Team Myntra."
+   "text": "Delivery Failed: Sorry, We were unable to deliver your order. We'll be back with # Kook N Keech Marve.... Let us know if you have any feedback #kx[.]in/… - Team Myntra."
   },
   {
    "group": "real-delivery",
    "said": "warning",
-   "text": "Delivery of your order from mi[.]com with Blue Dart Awb# ### was unsuccessful. We will reattempt delivery in next 48 hours."
+   "text": "Delivery of your order from mi[.]com with Blue Dart Awb# ### was unsuccessful. We will reattempt delivery in next ## hours."
   },
   {
    "group": "real-bank",
@@ -201,7 +201,7 @@
   {
    "group": "real-bank",
    "said": "warning",
-   "text": "Rs.50.00 is debited from Kotak Bank a/c ### to [address] on 01-05-22. To report fraud/raise dispute, click kotak[.]com/… New balance: Rs. ###"
+   "text": "Rs.##.## is debited from Kotak Bank a/c ### to [address] on ##-##-##. To report fraud/raise dispute, click kotak[.]com/… New balance: Rs. #,###.##"
   },
   {
    "group": "real-bank",
@@ -211,32 +211,32 @@
   {
    "group": "real-bank",
    "said": "warning",
-   "text": "Apr-22 Stmt for Kotak Credit Card ### has been generated. Due date 13-May-22 Min Amt. Rs. ### . Total Due Rs. ### . Your e-statement has been sent to your email address registered with the Bank. Visit bit[.]ly/… to pay your bills and check detailed statement. Kotak Bank"
+   "text": "Apr-## Stmt for Kotak Credit Card ### has been generated. Due date ##-May-## Min Amt. Rs. ### . Total Due Rs. ### . Your e-statement has been sent to your email address registered with the Bank. Visit bit[.]ly/… to pay your bills and check detailed statement. Kotak Bank"
   },
   {
    "group": "real-bank",
    "said": "warning",
-   "text": "Still missing out on high interest rates? Complete your Savings Account application on AU ### in a few steps. Click i9f[.]in/… - AU Bank"
+   "text": "Still missing out on high interest rates? Complete your Savings Account application on AU ### in a few steps. Click i#f[.]in/… - AU Bank"
   },
   {
    "group": "real-bank",
    "said": "warning",
-   "text": "KVB ALERT * INR ### is the Balance in a/c ****### as of 13-JAN-### 00:06:13 * Download KVB-DLite mobile app from I9f[.]in/…"
+   "text": "KVB ALERT * INR #,###.## is the Balance in a/c ****### as of ##-JAN-### ##:##:## * Download KVB-DLite mobile app from I#f[.]in/…"
   },
   {
    "group": "real-bank",
    "said": "warning",
-   "text": "Hello! You have successfully deposited ? ###.### One Thousand Rupees Zero Paise to Company - Zomato for Driver Id-FE### Name-[name], Zomato Txn Id-###[.]CashDrop Txn ID # ### on 06-Jan-### 05:46 PM. Click Here For Receipt - bit[.]ly/…"
+   "text": "Hello! You have successfully deposited ? ###.#, One Thousand Rupees Zero Paise to Company - Zomato for Driver Id-###, Name-[name], Zomato Txn Id-###[.]CashDrop Txn ID # ### on ##-Jan-### ##:## PM. Click Here For Receipt - bit[.]ly/…"
   },
   {
    "group": "real-bank",
    "said": "warning",
-   "text": "INR ### debited from A/c **### ( BY ATM POS/###/23:02:24/###) Bal (###.67)12-04-### 23:02:24. If transaction is unauthorized, SMS \"BLOCK A/c No\" or \"BLOCK ALL\" to ### and click \"punjabandsindbank[.]co[.]in/… to lodge a complaint. Punjab & Sind Bank"
+   "text": "INR ### debited from A/c **### ( BY ATM POS/###/##:##:##/###) Bal (###.##)##-##-### ##:##:##. If transaction is unauthorized, SMS \"BLOCK A/c No\" or \"BLOCK ALL\" to ### and click \"punjabandsindbank[.]co[.]in/… to lodge a complaint. Punjab & Sind Bank"
   },
   {
    "group": "real-bank",
    "said": "warning",
-   "text": "Live a worry free life with ### Zero Balance Digital Savings Account. Open it instantly within 5 mins: bit[.]ly/… T&C Apply"
+   "text": "Live a worry free life with ### Zero Balance Digital Savings Account. Open it instantly within # mins: bit[.]ly/… T&C Apply"
   },
   {
    "group": "real-bank",

@@ -14,8 +14,9 @@ Sources (put the three files in the folder under these names):
 The rules, fixed on 22 December 2026 before the first run:
   - English only; near-copies (more than half of the word pairs shared) count once; order shuffled with one seed.
   - A scam text must still hold a link: many reports lost theirs, and a text without its link is not the text people got.
-  - Everything was read by hand before the run. EXCLUDED lists what is not a parcel scam (casino and loan adverts, real
-    notices caught by the phishing lists) or not a parcel or bank notice (shop adverts, a festival greeting).
+  - The AI assistant that built this read through the texts once before the run. EXCLUDED lists what it took out: no
+    parcel scam (casino and loan adverts, real notices caught by the phishing lists), or no parcel or bank notice (shop
+    adverts, a festival greeting). Adverts from banks stayed in.
   - Set A is for finding mistakes and may change the checker. Set B is run once, after the last change, and shares no
     link domain with set A.
 """

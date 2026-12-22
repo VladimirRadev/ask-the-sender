@@ -44,13 +44,13 @@
 
       <section aria-labelledby="company-heading">
         <h2 id="company-heading">Why we ask the company instead</h2>
-        <p>A company knows its own web addresses, so its answer about a link is a yes or a no, not a guess. We could test one half of that. We list the official web addresses of ten real companies, such as DHL and USPS. Of the 200 scam texts we collected, 21 name one of them, and <strong>in all 21 the link goes to an address that is not on that company's list</strong>. That was to be expected: the researchers collected these texts because their links were on phishing lists.</p>
+        <p>A company knows its own web addresses, so its answer about a link is a yes or a no, not a guess. We could test one half of that. We list the official web addresses of ten real companies, such as DHL and USPS. Of the 200 scam texts we collected, 36 name one of them, some in odd spellings such as "U.S.P.S". <strong>None of their links goes to an address on that company's list.</strong> That was to be expected: the researchers collected these texts because their links were on phishing lists.</p>
         <p>The other half is not tested: no real company answers through this website yet, so we cannot show how well it would confirm its real texts.</p>
       </section>
 
       <section aria-labelledby="mistakes-heading">
         <h2 id="mistakes-heading">Every mistake</h2>
-        <p>Names, numbers and link endings are hidden, and [.] stands for the dot in a link so that nobody opens one.</p>
+        <p>Names, digits and link endings are hidden, and [.] stands for the dot in a link so that nobody opens one.</p>
         <h3>Scams it missed: it said "Cannot tell"</h3>
         <ul id="missed" class="texts"></ul>
         <h3>Real texts it suspected: it said "Warning signs"</h3>
@@ -61,9 +61,10 @@
       <section aria-labelledby="method-heading">
         <h2 id="method-heading">How we tested</h2>
         <ol>
-          <li>On 22 December 2026 we picked 400 texts, half of them scams, by a fixed rule and a fixed random order, read them all to remove adverts and wrong labels, and saved their fingerprints. Then we wrote down what counts as right. Only after that did we run anything.</li>
+          <li>On 22 December 2026 we picked 400 texts, half of them scams, by a fixed rule and a fixed random order, and saved their fingerprints. An AI assistant read through the texts once and took out wrong labels, casino adverts and shop adverts. Adverts from banks stayed in. Then we wrote down what counts as right. Only after that did we run anything.</li>
           <li>The first 200 were for learning. The checker caught 43 of 100 scams, we improved its rules, and it caught 92.</li>
-          <li>The other 200 are the ones above. We ran them once with the improved checker, and not again. The old checker had suspected 22 of these 100 real texts, the new one suspects 20. One mistake was a link written directly after a colon, which the checker did not see. We repaired that later; the numbers here are from before the repair.</li>
+          <li>The other 200 are the ones above. We ran them once with the improved checker, and those are the numbers here. The old checker had suspected 22 of these 100 real texts, the new one suspects 20.</li>
+          <li>Later we repaired it again: three mistakes were links written directly after a colon, which it did not see, and a review found questions such as "what is your one-time code?" that it let through. The checker on this website today is wrong 41 times on the same texts. That number proves less, because by then we had seen them.</li>
         </ol>
         <h3>Where the texts come from</h3>
         <ul>

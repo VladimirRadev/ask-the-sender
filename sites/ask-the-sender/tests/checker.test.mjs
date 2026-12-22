@@ -310,3 +310,19 @@ test("a link glued to the word before it is read", () => {
   assert.deepEqual(Checker.check("Wrong info. visit:zeyystr.example/3hF to receive your parcel", []).found.links, ["zeyystr.example"]);
   assert.deepEqual(Checker.check("Mail:help@zeyystr.example now", []).found.links, ["zeyystr.example"]);
 });
+
+// The review of 22 Dec: plain requests that the first version of the new rules let through.
+test("plain requests for a code or a payment are not lost", () => {
+  assert.equal(check("Marrow Point Savings: what is your one-time code?").verdict, "not_from");
+  for (const text of ["Pay 500 USD now with Cash App to keep your account.", "Make a payment of 45 USD here: evil.top/x", "We need your password to continue.", "Your PIN is required to release the parcel.", "Your payment is ready: evil.top/x"]) {
+    assert.equal(Checker.check(text, []).verdict, "warning", text);
+  }
+  assert.equal(Checker.check("Payment of INR 13 has been received on your card. Thank you.", []).verdict, "cannot_tell");
+  assert.equal(check("Marrow Point Parcel: your payment has arrived. Track at https://marrow-point-parcel.github.io/track.html?ref=MP-48213").verdict, "matches");
+});
+
+test("a foreign link glued to a real one is read too", () => {
+  const result = real("USPS: parcel held, see usps.com:evil-parcel.top/x");
+  assert.deepEqual(result.found.links, ["usps.com", "evil-parcel.top"]);
+  assert.equal(result.verdict, "warning");
+});

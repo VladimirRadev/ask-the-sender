@@ -14,6 +14,11 @@ export class App {
   static page = null;
 
   /**
+   * How long the page waits for a company's desk, in milliseconds.
+   */
+  static PATIENCE = 15000;
+
+  /**
    * The sample messages, by the id of their button. "{parcel}" becomes Marrow Point
    * Parcel's first domain in the directory, so the genuine sample always uses the listed one.
    */
@@ -343,8 +348,16 @@ export class App {
    * :return: A promise of [the value asked about, the desk's reply or null] per call; rejects when the desk cannot be asked.
    */
   static async ask(question) {
-    const client = await App.connectDesk(question.base);
-    try {
+    let client = null;
+    let timer = null;
+    let late = false;
+    const work = async () => {
+      client = await App.connectDesk(question.base);
+      if (late) {
+        // The visitor has been told that nobody answered: ask nothing after that.
+        client.dispose();
+        return [];
+      }
       const calls = App.deskCalls(await client.request("catalog"), question);
       if (!calls.length) {
         throw new Error("The desk shares no read for these values.");
@@ -356,8 +369,18 @@ export class App {
         answers.push([value, reply]);
       }
       return answers;
+    };
+    const limit = new Promise((resolve, reject) => {
+      timer = setTimeout(() => {
+        late = true;
+        reject(new Error(`There was no answer within ${App.PATIENCE / 1000} seconds.`));
+      }, App.PATIENCE);
+    });
+    try {
+      return await Promise.race([work(), limit]);
     } finally {
-      client.dispose();
+      clearTimeout(timer);
+      client?.dispose();
     }
   }
 

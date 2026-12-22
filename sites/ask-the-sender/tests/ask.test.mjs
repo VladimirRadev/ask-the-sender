@@ -81,20 +81,25 @@ test("a company that does not answer gets no words put in its mouth", async () =
   }
 });
 
-test("a company that is too slow does not leave the button stuck", async () => {
-  AskScene.PATIENCE = 20;
-  const { scene, said } = await press(() => new Promise(() => {}));
-  AskScene.PATIENCE = 15000;
-  assert.equal(scene.scene.dataset.state, "unanswered");
-  assert.match(said, /There was no answer within 0\.02 seconds\. No answer is not a yes/);
-  assert.equal(scene.button.getAttribute("aria-disabled"), "false");
-});
-
 test("an answer about the parcel alone does not speak about the link", async () => {
   const { scene, said } = await press(async () => [[SCAM, null], ["MP-48213", TODAY]]);
   assert.equal(scene.scene.dataset.state, "unanswered");
   assert.match(said, /No answer about the link\./);
-  assert.doesNotMatch(scene.passOnText.textContent, /don't tap/);
+  assert.equal(scene.passOnText.textContent, "I asked Marrow Point Parcel on its own website, marrow-point-parcel.github.io. It did not say whether the link is its own, so leave the link alone. MP-48213: Out for delivery today. No fee is due.");
+});
+
+test("the stamp and the struck-out link belong to a no, never to a yes", async () => {
+  const yes = await press(async () => [[SCAM, { ok: true, belongs: true }], ["MP-48213", TODAY]]);
+  assert.equal(yes.scene.scene.dataset.ours, "true");
+  assert.match(yes.said, /This link is ours\./);
+  const no = await press(async () => [[SCAM, NO]]);
+  assert.equal(no.scene.scene.dataset.ours, "false");
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  const stamped = css.split("\n").filter((rule) => /NOT OURS|line-through/.test(rule));
+  assert.equal(stamped.length, 2);
+  for (const rule of stamped) {
+    assert.match(rule, /\[data-ours="false"\]/);
+  }
 });
 
 test("ours needs an answer for every link, and one foreign link is enough for not ours", () => {

@@ -114,9 +114,9 @@ textarea[aria-invalid="true"] { border-color: #b91c1c; }
 .wire { position: absolute; z-index: 0; inset: 50% calc(max(16px, 50vw - 600px) + 120px) auto; height: 4px; margin-top: -30px; background: repeating-linear-gradient(90deg, #8b90a5 0 9px, transparent 9px 18px); }
 .wire i { position: absolute; top: -8px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--call); box-shadow: 0 0 0 4px #fff; opacity: 0; }
 .scene[data-state="answered"] .wire { background: linear-gradient(90deg, #5fd3c4 50%, var(--harbour) 50%); }
-.scene[data-state="answered"] .bubble { color: #565b6b; }
-.scene[data-state="answered"] .bad-link { color: inherit; text-decoration: line-through var(--stop) 2px; }
-.scene[data-state="answered"] .bubble::after { content: "NOT OURS" / ""; position: absolute; right: -34px; bottom: 4px; padding: 3px 9px; border: 4px solid var(--stop); border-radius: 8px; font: 800 1.3rem/1 "Ask Headline", system-ui, sans-serif; color: var(--stop); background: #fff; rotate: -9deg; }
+.scene[data-state="answered"][data-ours="false"] .bubble { color: #565b6b; }
+.scene[data-state="answered"][data-ours="false"] .bad-link { color: inherit; text-decoration: line-through var(--stop) 2px; }
+.scene[data-state="answered"][data-ours="false"] .bubble::after { content: "NOT OURS" / ""; position: absolute; right: -34px; bottom: 4px; padding: 3px 9px; border: 4px solid var(--stop); border-radius: 8px; font: 800 1.3rem/1 "Ask Headline", system-ui, sans-serif; color: var(--stop); background: #fff; rotate: -9deg; }
 .scene[data-state="unanswered"] .card { box-shadow: 0 0 0 3px #6b7280; }
 
 .pass-on { width: min(720px, 100% - 32px); margin: 24px auto 0; }
@@ -172,7 +172,7 @@ textarea[aria-invalid="true"] { border-color: #b91c1c; }
   .scene[data-state="asking"] .wire i { opacity: 1; animation: cross 0.9s ease-in-out infinite alternate; }
   .asked { animation: rise 0.3s ease-out; }
   .scene[data-state="answered"] .card { animation: land 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
-  .scene[data-state="answered"] .bubble::after { animation: stamp 0.25s 0.45s ease-in backwards; }
+  .scene[data-state="answered"][data-ours="false"] .bubble::after { animation: stamp 0.25s 0.45s ease-in backwards; }
   @keyframes cross { from { left: 0; } to { left: calc(100% - 20px); } }
   @keyframes rise { from { opacity: 0; translate: 0 20px; } }
   @keyframes land { from { opacity: 0; translate: 90% -30px; rotate: 6deg; } }

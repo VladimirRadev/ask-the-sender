@@ -22,9 +22,8 @@ function shown(id) {
   return text
     .replace(/\S+@\S+/g, "[address]")
     .replace(/(?:https?:\/\/\s*)?((?:[a-z0-9-]+\.)+[a-z]{2,})(\/\S*)?/gi, (all, host, path) => (/\d\.\d/.test(host) ? all : `${host.replaceAll(".", "[.]")}${path ? "/…" : ""}`))
-    .replace(/\d[\d,]*,[\d,]*(?:\.\d+)?/g, "###")
     .replace(/\b(?=\w*\d\w*\d\w*\d)[\w-]{4,}\b/g, "###")
-    .replace(/\d{3,}/g, "###");
+    .replace(/\d/g, "#");
 }
 
 const mistakes = run.results.filter((result) => !result.right).map((result) => ({ group: result.id.slice(2, -3), said: result.verdict, text: shown(result.id) }));

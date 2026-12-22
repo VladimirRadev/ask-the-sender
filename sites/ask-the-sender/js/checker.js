@@ -37,11 +37,13 @@ export class Checker {
    * What a message can ask for. "never" finds the matching line in a company's never_asks.
    */
   static REQUESTS = [
-    // Cash at the door is how real couriers are paid, so a "pay" with cash in its sentence is not counted.
-    {kind: "payment", text: "asks you to pay", pattern: /\b(?:pay(?!(?:[^.!?\n]|\.(?=\d)){0,40}\bcash\b)|(?:unpaid|outstanding|overdue|pending|remaining) (?:\w+ ){0,2}(?:fees?|charges?|amount|balance|payment|duty|tax)|fees?|(?:customs|shipping|delivery|redelivery|service) (?:charges?|costs?|payment)|settle(?:ment)?)\b/i, never: /pay/i},
+    // Cash at the door is how real couriers are paid, so "pay ... by cash" is not counted.
+    {kind: "payment", text: "asks you to pay", pattern: /\b(?:pay(?!(?:[^.!?\n]|\.(?=\d)){0,40}(?:\b(?:by|in) cash\b|\(cash\b))|make (?:a|the|your|this) payment|(?:unpaid|outstanding|overdue|pending|remaining) (?:\w+ ){0,2}(?:fees?|charges?|amount|balance|payment|duty|tax)|fees?|(?:customs|shipping|delivery|redelivery|service) (?:charges?|costs?|payment)|settle(?:ment)?)\b/i, never: /pay/i},
+    // The word alone is a receipt as often as a request, so it counts only beside an unknown link.
+    {kind: "payment", text: "speaks of a payment and gives you a link", link: true, pattern: /\bpayments?\b/i, never: /pay/i},
     {kind: "card", text: "asks for card details", pattern: /\b(?:card (?:number|details)|cvv|cvc|expiry date|bank details)\b/i, never: /card/i},
     // Only when the message wants the code from you: "Your PIN is 4821" gives one, "Reply with your PIN" asks for one.
-    {kind: "code", text: "asks for a PIN, a password or a one-time code", pattern: /(?<=\b(?:reply|respond|send|text|enter|give|provide|share|confirm|verify|tell|forward|submit|update)\b[^.!?\n]{0,60})\b(?:pin|one[- ]time (?:code|password|passcode)|otp|verification code|security code|passcode|password)\b/i, never: /\b(?:pin|code|password)\b/i},
+    {kind: "code", text: "asks for a PIN, a password or a one-time code", pattern: /(?<=\b(?:reply|respond|send|text|enter|type|insert|give|provide|share|confirm|verify|tell|forward|submit|update|what|need|needs|require|requires|want)\b[^.!?\n]{0,60})\b(?:pin|one[- ]time (?:code|password|passcode)|otp|verification code|security code|passcode|password)\b|\b(?:pin|one[- ]time (?:code|password|passcode)|otp|verification code|security code|passcode|password)(?= (?:is |are )?(?:required|needed|necessary)\b)/i, never: /\b(?:pin|code|password)\b/i},
     // Harmless without a link, so check() counts it only beside a link that is not the company's own.
     {kind: "details", text: "asks you to enter or confirm your details through a link", link: true, pattern: /\b(?:updat\w+|confirm\w*|verify|validate|provide|complete|fill(?:ing)?(?: in)?|correct)\b[^.!?\n]{0,40}\b(?:address|details|informations?|identity|account|activity|profile|kyc|pan ?card)\b/i, never: /\b(?:details|address)\b/i},
     {kind: "app", text: "asks you to install an app", pattern: /\b(?:install|download)\b[^.\n]{0,40}?\b(?:app|application|apk)\b|\.apk\b/i, never: /\bapp\b|install/i},
@@ -122,6 +124,7 @@ export class Checker {
     const matched = [];
     const claimed = Checker.claimedCompany(text, found.links, entries);
     const entry = claimed?.entry;
+    const unknown = found.links.some((link) => !entry || !Checker.isOfficial(entry.facts.domains || [], link.host));
     let compared = 0;
     let contradictions = 0;
     if (entry) {
@@ -159,7 +162,7 @@ export class Checker {
       }
       for (const asked of found.requests) {
         const line = (facts.never_asks || []).find((never) => asked.request.never.test(never));
-        if (line) {
+        if (line && (unknown || !asked.request.link)) {
           contradictions += 1;
           asked.contradicted = true;
           reasons.push({rule: "never_asks", text: `The message ${asked.request.text}, but ${name} says it never asks for "${line}".`, evidence: asked.evidence});
@@ -179,7 +182,6 @@ export class Checker {
         reasons.push({rule: "shortener", text: `${link.host} is a link shortener, which hides where the link really goes.`, evidence: link.raw});
       }
     }
-    const unknown = found.links.some((link) => !entry || !Checker.isOfficial(entry.facts.domains || [], link.host));
     for (const asked of found.requests) {
       if (!asked.contradicted && (unknown || !asked.request.link)) {
         reasons.push({rule: "request", text: `The message ${asked.request.text}.`, evidence: asked.evidence});
@@ -276,8 +278,10 @@ export class Checker {
     }
     for (const match of text.matchAll(/\S+/g)) {
       if (!match[0].includes("://")) {
-        // "visit:help.example/x" is a link glued to the word before it.
-        candidates.push({index: match.index, raw: match[0].replace(/^(?:[a-z]+:)?[("'<[]*|[)"'>\].,;:!?]+$/gi, "")});
+        // A colon before a letter glues words together, as in "visit:help.example/x" or "real.example:fake.example".
+        for (const word of match[0].split(/:(?=[\p{L}])/u)) {
+          candidates.push({index: match.index, raw: word.replace(/^[("'<[]+|[)"'>\].,;:!?]+$/g, "")});
+        }
       }
     }
     const links = [];
@@ -298,6 +302,9 @@ export class Checker {
     }
     const requests = [];
     for (const request of Checker.REQUESTS) {
+      if (requests.some((found) => found.request.kind === request.kind)) {
+        continue;
+      }
       for (const match of text.matchAll(new RegExp(request.pattern, "gi"))) {
         // The clause before the match: a full stop or comma inside a number does not end it.
         if (!Checker.NEGATION.test(text.slice(0, match.index).split(/[.,;:!?](?!\d)|\n/).pop())) {
