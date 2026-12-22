@@ -52,7 +52,7 @@ test("the directory lists every entry and says how many", () => {
 
 test("a company's own desk shows its check date, its facts, its desk and its report page", () => {
   const item = entry("Marrow Point Parcel (fictional demo company)");
-  assert.equal(item.children[1].textContent, "Published by the company: its own Sender Desk passed every check on 2026-12-04.");
+  assert.equal(item.children[1].textContent, "Published by the company: its own Sender Desk has passed every nightly check since 2026-12-04.");
   const facts = terms(item);
   assert.equal(facts["Web domains"].textContent, "marrow-point-parcel.github.io");
   assert.equal(facts["SMS sender names"].textContent, "MPPARCEL");
