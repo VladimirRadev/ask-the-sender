@@ -1,0 +1,247 @@
+{
+ "groups": {
+  "scam-delivery": {
+   "texts": 55,
+   "right": 44
+  },
+  "scam-bank": {
+   "texts": 45,
+   "right": 31
+  },
+  "real-delivery": {
+   "texts": 49,
+   "right": 40
+  },
+  "real-bank": {
+   "texts": 51,
+   "right": 40
+  }
+ },
+ "mistakes": [
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "Dear Valued Customer your package is delivered, please confirm soon surl[.]li/…"
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "USPS.|your order is being sent back to sender due to wrong info. visit:zeyystr[.]net/… to receive your parcel. To cancel Alerts Reply STOP to opt"
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "Delivery attempt has been made for package (###). Please follow the link below: myevri-missed-item[.]com to schedule a redelivery."
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "U. S.P. S|Request Cancelation For Your Parcel Is In Processing if it wasn't you kindly:zeyystr[.]net/… Reply STOP to opt out"
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "EVRI: Your parcel was returned to us as there was nobody available to sign for delivery and insufficient postage was paid, visit confirmmydetails[.]co[.]uk"
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "Dear [name], your order #### has been delivered to a local post-office near you. Check details here: osomej[.]com/…"
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "you were having an appointment toay, to reschedule, please visit www[.]myevri-tracking-support[.]com"
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "Dear Customer. You have to put all the data from accurate information in order for us to reach your address to receive your package Check Here: trademine[.]io/…"
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "U. S[.]Pess|Rg iest Cancelation Findly:z Parcel Is In Processing if it wasn't you kindly:zeyystr[.]net/… If You want to unsubscribe Reply STOP t"
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "Your courier is damaged, pls log in to your account to claim. dhlcanet[.]top/…"
+  },
+  {
+   "group": "scam-delivery",
+   "said": "cannot_tell",
+   "text": "Dear [name], Your package may not be delivered because of unpaid fees ### AED, to finish the process click here: ab[.]gl/…"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "EDD bofa: Due to the upgrade on our system your card is under review. Click on the link below to reactivate your card gi[.]globalseven[.]pt/…"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "ANZ: Your ANZ internet banking sent a new PayID request to MR [name]. Unless you specifically requested otherwise, please go to: anzlivesupport[.]com"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "CommB: A transaction was performed using your debit card. You can secure or cancel request at commbank-helpservice[.]com route:5"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "SANTANDER: A login attempt from a new device has been flagged. Please secure your account: access-reinstate[.]com"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "[ANZ] We unfortunately had to lock your account because of security reasons. Please verify here. customerau-app[.]com/… ####"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "A transaction was made from your account to an international account please visit commbank-restore-service[.]com to verify if this was you."
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "BofA : A withdrawal of $### was charge from your Checking_Account to Card**### .Please visit kamatic[.]com/… to review or cancel it"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "Your account has been flagged for security reasons, in order to deal with this issue swiftly please visit protect-anz-account[.]com/…"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "FreeMsg:WellsFargo:Wire transfer of $### initiated to capitalone Credit Card done by you? if not cancel here: verified-capital[.]one/…"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "CITI: WIRE TRANFER OF ###$ HAS BEEN SENT SUCCESSFULLY. IF U NOT DID KINDLY VISIT HERE TO CANCEL IT: han[.]gl/…"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "USD ###.10 has been sent via PAYID. To cancel visit: commbank-portal[.]com"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "CommBank: New Mobile Update, visit via comm-mobileappupdate[.]com or we may restrict your app until further notice. (P3)"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "COMMBANK: We have temporarily put a hold on recent payment. For the next steps please follow our link commbank[.]com-###[.]info"
+  },
+  {
+   "group": "scam-bank",
+   "said": "cannot_tell",
+   "text": "ANZ : MS [name] will be paid on 15/09 as directed. If you didn?t request this, cancel via: anz-secure[.]net"
+  },
+  {
+   "group": "real-delivery",
+   "said": "warning",
+   "text": "Flipkart Update: Delivery attempt for order of urban carrier Medium 4... was unsuccessful. Confirm delivery/cancel order here: fkrt[.]it/…"
+  },
+  {
+   "group": "real-delivery",
+   "said": "warning",
+   "text": "Flipkart Update: Sorry, your order for WOODLAND Men Brown Genuin has been delayed. A Gift Card equivalent to the shipping charge will be provided on order delivery. Alternatively, you can place a new order for this item. In appreciation of your patience, a Gift Card worth Rs.### will be added to your Flipkart account post new order is delivered. Please ignore this message if the order has already reached you."
+  },
+  {
+   "group": "real-delivery",
+   "said": "warning",
+   "text": "Pickup Unsuccessful: KUBRA KB-### Cordless... with tracking ID ### from flipkart[.]com could not be picked up today due to unforeseen circumstances. We will try again tomorrow."
+  },
+  {
+   "group": "real-delivery",
+   "said": "warning",
+   "text": "Cancelled: Multiple delivery attempts failed due to which Flipkart order of GFive ### is cancelled. Track here: fkrt[.]it/…"
+  },
+  {
+   "group": "real-delivery",
+   "said": "warning",
+   "text": "Order Rejected: FEWROK Loafers For Men with tracking ID ### will be returned to seller since the product was not accepted during delivery. Contact CS for further assistance. Click to give feedback: ekrt[.]in/…"
+  },
+  {
+   "group": "real-delivery",
+   "said": "warning",
+   "text": "Refund Unsuccessful: The Refund of Rs. ###.0 could not be completed based on the bank account details shared by you. Please update your bank account details by clicking here fkrt[.]it/… . The refund will be credited to your account within 1 business day once you've updated the details."
+  },
+  {
+   "group": "real-delivery",
+   "said": "warning",
+   "text": "Address Updated: As requested, delivery address for your DIZO Watch R AMOLED wi... has been successfully updated. View updated address: fkrt[.]it/…"
+  },
+  {
+   "group": "real-delivery",
+   "said": "warning",
+   "text": "Delivery Failed: Sorry, We were unable to deliver your order. We'll be back with 1 Kook N Keech Marve.... Let us know if you have any feedback 1kx[.]in/… - Team Myntra."
+  },
+  {
+   "group": "real-delivery",
+   "said": "warning",
+   "text": "Delivery of your order from mi[.]com with Blue Dart Awb# ### was unsuccessful. We will reattempt delivery in next 48 hours."
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "Dear Customer, You have successfully set UPI PIN with/on UPI app. If it is not initiated by you, please report immediately to your bank helpline no ### to avoid any financial loss"
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "Just a few steps to complete your Savings Account application on AU ###. To start earning higher interest, continue here: a[.]aubnk[.]in/… - AU Bank"
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "Rs.50.00 is debited from Kotak Bank a/c ### to [address] on 01-05-22. To report fraud/raise dispute, click kotak[.]com/… New balance: Rs. ###"
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "HDFC Bank: You have successfully registered for UPI payment on Google Pay. If not you, please report immediately to your bank. Do not share your card details/OTP/ATM PIN with anyone."
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "Apr-22 Stmt for Kotak Credit Card ### has been generated. Due date 13-May-22 Min Amt. Rs. ### . Total Due Rs. ### . Your e-statement has been sent to your email address registered with the Bank. Visit bit[.]ly/… to pay your bills and check detailed statement. Kotak Bank"
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "Still missing out on high interest rates? Complete your Savings Account application on AU ### in a few steps. Click i9f[.]in/… - AU Bank"
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "KVB ALERT * INR ### is the Balance in a/c ****### as of 13-JAN-### 00:06:13 * Download KVB-DLite mobile app from I9f[.]in/…"
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "Hello! You have successfully deposited ? ###.### One Thousand Rupees Zero Paise to Company - Zomato for Driver Id-FE### Name-[name], Zomato Txn Id-###[.]CashDrop Txn ID # ### on 06-Jan-### 05:46 PM. Click Here For Receipt - bit[.]ly/…"
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "INR ### debited from A/c **### ( BY ATM POS/###/23:02:24/###) Bal (###.67)12-04-### 23:02:24. If transaction is unauthorized, SMS \"BLOCK A/c No\" or \"BLOCK ALL\" to ### and click \"punjabandsindbank[.]co[.]in/… to lodge a complaint. Punjab & Sind Bank"
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "Live a worry free life with ### Zero Balance Digital Savings Account. Open it instantly within 5 mins: bit[.]ly/… T&C Apply"
+  },
+  {
+   "group": "real-bank",
+   "said": "warning",
+   "text": "Your registration for Google Pay app has started. To avoid financial loss, do not share your card details/OTP/CVV. Not you? Report to your bank - Axis Bank"
+  }
+ ]
+}

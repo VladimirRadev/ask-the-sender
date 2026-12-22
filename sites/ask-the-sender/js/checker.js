@@ -204,7 +204,7 @@ export class Checker {
     const result = {
       verdict: verdict,
       label: Checker.labelOf(verdict, entry),
-      company: entry ? {name: Checker.nameOf(entry), trust: entry.trust, desk: entry.desk || null, found_by: claimed.how} : null,
+      company: entry ? {name: Checker.nameOf(entry), trust: entry.trust, desk: entry.desk || null, domains: entry.facts.domains || [], found_by: claimed.how} : null,
       reasons: reasons,
       found: {
         links: found.links.map((link) => link.host),

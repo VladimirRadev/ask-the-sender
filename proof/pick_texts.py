@@ -6,7 +6,8 @@ Sources (put the three files in the folder under these names):
   ncsu.csv    phishing_messages.csv, github.com/wspr-ncsu/sms-phishing @ a4f18ced (MIT). Texts that arrived at public
               SMS gateways and that VirusTotal or APWG marked as phishing. Nahapetyan et al., IEEE S&P 2024.
   imc25.csv   final_dataset_output.csv, github.com/reportsmishing/Smishing-Dataset-IMC25 @ a6175560 (CC BY 4.0). Scam texts
-              reported by the people who got them. Agarwal et al., ACM IMC 2025.
+              reported by the people who got them. Agarwal et al., ACM IMC 2025. Nearly all of them had lost
+              their link, so no text of this file ended up in the two sets.
   inbox.csv   SMS-Data.csv, kaggle.com/datasets/dshah1612/sms-data (CC0 1.0). Real inboxes of delivery riders in India,
               May 2022. Only texts whose registered sender header belongs to a bank or a parcel or shop service are used.
 

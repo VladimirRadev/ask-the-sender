@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Marrow Point Parcel">
+  <path d="M24 2C13 2 4.5 10.5 4.5 21.2 4.5 34 24 46.5 24 46.5S43.5 34 43.5 21.2C43.5 10.5 35 2 24 2Z" fill="#ff6a3d"/>
+  <path d="M13 15.5 24 10l11 5.5v12L24 33l-11-5.5Z" fill="#fff"/>
+  <path d="M13 15.5 24 21l11-5.5M24 21v12M18.5 12.75l11 5.5" fill="none" stroke="#0a4f55" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

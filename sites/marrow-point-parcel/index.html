@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Marrow Point Parcel · Track a parcel and check our messages</title>
   <meta name="description" content="Marrow Point Parcel, a fictional demo courier. Track a parcel, check whether a message really comes from us, and ask our Sender Desk.">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/desk-page.js"></script>
   <script type="module" src="js/page.js"></script>
@@ -13,8 +13,15 @@
 </head>
 <body>
   <p class="demo-banner">Fictional demo company for the Ask the Sender project. No real parcels, payments or people.</p>
+  <div class="brand-bar"><div>
+    <a class="brand" href="index.html"><img src="logo.svg" alt="" width="36" height="36"> Marrow Point Parcel</a>
+    <nav aria-label="Marrow Point Parcel pages">
+      <a href="track.html">Track a parcel</a>
+      <a href="index.html#contact-heading">Is it really us?</a>
+      <a href="report.html">Report a message</a>
+    </nav>
+  </div></div>
   <header class="site-header">
-    <p class="brand"><span aria-hidden="true">&#9993;</span> Marrow Point Parcel</p>
     <h1>Parcels across Marrow Point, delivered by people who know the town</h1>
     <p>Track a parcel, and check whether a text, call or link that uses our name really comes from us.</p>
   </header>

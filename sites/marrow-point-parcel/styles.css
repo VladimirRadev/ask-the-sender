@@ -1,19 +1,33 @@
 /* Sender Desk page. Set --brand and --brand-soft to the company's colours; keep --brand
    dark enough for white text. */
 :root {
-  --brand: #8a3b12;
-  --brand-soft: #fbeee6;
+  --brand: #0a4f55;
+  --brand-soft: #dff1ee;
+  --signal: #ff6a3d;
   --fg: #1f2328;
   --muted: #59636e;
   --border: #d0d7de;
 }
 
+/* Barlow Condensed Bold, SIL Open Font License 1.1 (fonts/OFL.txt). */
+@font-face { font-family: "Marrow Headline"; src: url("fonts/barlow-condensed-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: #f6f8fa; }
 main, .site-header, .site-footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
 .site-header { padding-top: 32px; padding-bottom: 8px; }
-.brand { margin: 0; font-weight: 700; color: var(--brand); letter-spacing: 0.02em; }
-h1 { margin: 4px 0 8px; font-size: 1.8em; line-height: 1.2; }
+h1, .brand, .track-status, .track-number { font-family: "Marrow Headline", "Arial Narrow", system-ui, sans-serif; font-weight: 700; }
+h1 { margin: 4px 0 8px; font-size: 2.5em; line-height: 1.05; }
+
+/* The company's bar on every page: its logo, its name and its three pages. */
+.brand-bar { background: var(--brand); color: #fff; border-bottom: 5px solid var(--signal); }
+.brand-bar > div { max-width: 960px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.brand { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.6em; line-height: 1; letter-spacing: 0.01em; color: #fff; text-decoration: none; }
+.brand img { width: 36px; height: 36px; }
+.brand-bar nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.brand-bar nav a { color: #fff; font-weight: 600; padding: 4px 0; }
+.brand-bar nav a[aria-current="page"] { text-decoration-color: var(--signal); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
 .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin: 20px 0; }
 .card h2 { margin-top: 0; }
 .facts { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 6px 20px; margin: 0; }
@@ -27,7 +41,23 @@ button { padding: 10px 18px; font: inherit; font-weight: 600; color: #fff; backg
 .result:not(:empty) { margin-top: 12px; padding: 10px 12px; background: var(--brand-soft); border-radius: 8px; }
 a { color: var(--brand); }
 .site-footer { padding-bottom: 32px; color: var(--muted); font-size: 0.9em; }
-.demo-banner { margin: 0; padding: 8px 20px; text-align: center; font-size: 0.9em; color: #fff; background: var(--brand); }
+.demo-banner { margin: 0; padding: 6px 20px; text-align: center; font-size: 0.85em; color: var(--fg); background: #ffe3d8; }
+
+/* The tracking page: the parcel's number and status, and the four stops with the last one it reached. */
+.track-page main { max-width: 720px; }
+.track-number { margin: 0; font-size: 1.3em; color: var(--muted); }
+.track-status { margin: 0 0 4px; font-size: 2.5em; line-height: 1.05; color: var(--brand); }
+.track-fee { display: inline-block; margin: 6px 0 0; padding: 5px 14px; border-radius: 99px; background: var(--brand-soft); font-weight: 700; }
+.track-stops { display: grid; grid-template-columns: repeat(4, 1fr); margin: 26px 0 4px; padding: 0; list-style: none; font-size: 0.85em; text-align: center; color: var(--muted); }
+.track-stops li { position: relative; padding-top: 30px; }
+.track-stops li::before { content: ""; position: absolute; top: 9px; right: 50%; width: 100%; height: 4px; background: var(--border); }
+.track-stops li:first-child::before { display: none; }
+.track-stops li::after { content: ""; position: absolute; top: 0; left: 50%; width: 14px; height: 14px; margin-left: -11px; border: 4px solid var(--border); border-radius: 50%; background: #fff; }
+.track-stops .reached { color: var(--fg); }
+.track-stops .reached::before { background: var(--brand); }
+.track-stops .reached::after { border-color: var(--brand); background: var(--brand); }
+.track-stops [aria-current="step"] { font-weight: 700; }
+.track-stops [aria-current="step"]::after { border-color: var(--signal); background: #fff; box-shadow: 0 0 0 5px #ffd9cb; }
 .hint { margin-bottom: 0; color: var(--muted); font-size: 0.9em; }
 
 @media (max-width: 560px) {

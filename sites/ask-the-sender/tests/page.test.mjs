@@ -210,7 +210,7 @@ test("a desk with nothing to ask in the message is offered only through the assi
   page.box.value = Messages.BANK_CODE;
   await pressCheck();
   assert.equal(page.desk.hidden, true);
-  assert.match(page.company.textContent, /It has a Sender Desk: ask it through the assistant\.$/);
+  assert.match(page.company.textContent, /Its facts come from its own Sender Desk: ask it through the assistant\.$/);
 });
 
 test("a desk that cannot be reached leaves the verdict standing", async () => {
@@ -245,4 +245,13 @@ test("deskAnswer shows a fee, a missing record and a refusal in plain sentences"
   assert.equal(App.deskAnswer("Marrow Point Parcel", "x", {ok: false, reason: "Give a value"}), "x: the desk could not check it. Give a value.");
   assert.equal(App.deskAnswer("Marrow Point Parcel", "x", null), "x: the desk could not check it.");
   assert.equal(App.deskAnswer("Marrow Point Parcel", "x", {ok: true}), "x: the desk gave no answer this page can read.");
+});
+
+test("a real company that gives no answers is said to have confirmed and denied nothing", async () => {
+  page.box.value = Messages.CURATED_GENUINE;
+  await pressCheck();
+  assert.match(page.company.textContent, /Example Post does not answer questions here yet, so nobody has confirmed this message or denied it\. Type \S+ into your browser yourself/);
+  page.box.value = Messages.PLAIN;
+  await pressCheck();
+  assert.match(page.company.textContent, /nobody to ask\. Nobody has confirmed it or denied it\.$/);
 });
