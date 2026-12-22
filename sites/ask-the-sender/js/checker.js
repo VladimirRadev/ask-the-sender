@@ -189,7 +189,7 @@ export class Checker {
     }
     const problem = unknown && Checker.PROBLEM.exec(text);
     if (problem) {
-      reasons.push({rule: "problem_and_link", text: "The message tells you about a problem and gives you a link for it. Scam texts work like that, and some real ones do too.", evidence: problem[0]});
+      reasons.push({rule: "problem_and_link", text: "The message tells you about a problem and gives you a link for it. Scam texts work like that, and some real ones do too.", evidence: problem[0].trim()});
     }
     const disguised = Checker.DISGUISED.exec(text);
     if (disguised) {
