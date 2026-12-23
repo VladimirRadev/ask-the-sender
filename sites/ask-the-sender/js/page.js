@@ -14,6 +14,11 @@ export class App {
   static page = null;
 
   /**
+   * How long the page waits for a company's desk, in milliseconds.
+   */
+  static PATIENCE = 15000;
+
+  /**
    * The sample messages, by the id of their button. "{parcel}" becomes Marrow Point
    * Parcel's first domain in the directory, so the genuine sample always uses the listed one.
    */
@@ -119,13 +124,14 @@ export class App {
     this.label.textContent = result.label;
     const company = result.company;
     this.showDesk(result);
-    if (company) {
-      const trust = company.trust === "published" ? "its own Sender Desk" : "official domains listed by the community, not by the brand";
+    if (company && !company.desk) {
+      const [domain] = result.company.domains;
+      this.company.textContent = `The message claims to be from ${company.name}, because ${company.found_by}. ${company.name} does not answer questions here yet, so nobody has confirmed this message or denied it. Type ${domain} into your browser yourself and look there. That address was copied from its website by us, not published to us by the company.`;
+    } else if (company) {
       const below = this.deskQuestion ? " below, with no AI key, or" : "";
-      const desk = company.desk ? ` It has a Sender Desk: ask it${below} through the assistant.` : "";
-      this.company.textContent = `The message claims to be from ${company.name}, because ${company.found_by}. Its facts come from ${trust}.${desk}`;
+      this.company.textContent = `The message claims to be from ${company.name}, because ${company.found_by}. Its facts come from its own Sender Desk: ask it${below} through the assistant.`;
     } else {
-      this.company.textContent = "The message names no company in the Sender Desk directory.";
+      this.company.textContent = "The message names no company in our directory, so there was nobody to ask. Nobody has confirmed it or denied it.";
     }
     const items = [];
     for (const reason of result.reasons) {
@@ -204,15 +210,7 @@ export class App {
    * :param result: The result of Checker.check().
    */
   showDesk(result) {
-    const company = result.company;
-    const published = company?.trust === "published" && String(company.desk).startsWith("https://");
-    // As with the assistant's liaison, only references and link domains leave the page:
-    // never phone numbers, which may be the visitor's own.
-    const references = published ? result.found.references.slice(0, 3) : [];
-    const contacts = published ? [...new Set(result.found.links)].slice(0, 3) : [];
-    this.deskQuestion = published && references.length + contacts.length > 0
-      ? { name: company.name, base: App.deskBase(company.desk), references, contacts }
-      : null;
+    this.deskQuestion = App.questionFor(result);
     this.desk.hidden = !this.deskQuestion;
     this.deskAnswers.replaceChildren();
     this.deskBusy = false;
@@ -222,6 +220,26 @@ export class App {
       this.deskConsent.textContent = `Pressing the button sends only ${new Intl.ListFormat("en").format([...refs, ...values])} to ${name}'s own Sender Desk at ${new URL(base).origin}, through its action bridge. Nothing else of the message leaves this page.`;
       this.deskAsk.textContent = `Ask ${name}`;
     }
+  }
+
+  /**
+   * What the company's desk can be asked about a checked message.
+   *
+   * :param result: The result of Checker.check().
+   * :return: {name, base, references, contacts}, or null without a published desk or a value to ask about.
+   */
+  static questionFor(result) {
+    const company = result.company;
+    if (company?.trust !== "published" || !String(company.desk).startsWith("https://")) {
+      return null;
+    }
+    // As with the assistant's liaison, only references and link domains leave the page:
+    // never phone numbers, which may be the visitor's own.
+    const references = result.found.references.slice(0, 3);
+    const contacts = [...new Set(result.found.links)].slice(0, 3);
+    return references.length + contacts.length > 0
+      ? { name: company.name, base: App.deskBase(company.desk), references, contacts }
+      : null;
   }
 
   /**
@@ -324,8 +342,56 @@ export class App {
   }
 
   /**
+   * Ask a company's desk, through its action bridge. Needs no model and no key.
+   *
+   * :param question: The question from questionFor().
+   * :return: A promise of [the value asked about, the desk's reply or null] per call; rejects when the desk cannot be asked.
+   */
+  static async ask(question) {
+    let client = null;
+    let timer = null;
+    let late = false;
+    let answers = [];
+    const work = async () => {
+      client = await App.connectDesk(question.base);
+      if (late) {
+        // The visitor has been told that nobody answered: ask nothing after that.
+        client.dispose();
+        return [];
+      }
+      const calls = App.deskCalls(await client.request("catalog"), question);
+      if (!calls.length) {
+        throw new Error("The desk shares no read for these values.");
+      }
+      answers = calls.map(([, , value]) => [value, null]);
+      for (const [index, [name, args]] of calls.entries()) {
+        // One failed read (a schema refusal or a timeout) must not drop the answers already in.
+        answers[index][1] = await client.request("execute", { name, args, requestId: crypto.randomUUID() }).catch(() => null);
+      }
+      return answers;
+    };
+    const limit = new Promise((resolve, reject) => {
+      timer = setTimeout(() => {
+        late = true;
+        if (answers.some(([, reply]) => reply)) {
+          // What the company has said so far still counts.
+          resolve(answers);
+          return;
+        }
+        reject(new Error(`There was no answer within ${App.PATIENCE / 1000} seconds.`));
+      }, App.PATIENCE);
+    });
+    try {
+      return await Promise.race([work(), limit]);
+    } finally {
+      clearTimeout(timer);
+      client?.dispose();
+    }
+  }
+
+  /**
    * Ask the company's own Sender Desk about the message's values, only because the visitor
-   * pressed the button that names them. Needs no model and no key.
+   * pressed the button that names them.
    *
    * :return: A promise that settles once the answers are shown.
    */
@@ -347,24 +413,12 @@ export class App {
     this.deskBusy = true;
     this.deskAsk.setAttribute("aria-disabled", "true");
     show(`Asking ${question.name}'s Sender Desk…`);
-    let client = null;
     try {
-      client = await App.connectDesk(question.base);
-      const calls = App.deskCalls(await client.request("catalog"), question);
-      if (!calls.length) {
-        throw new Error("The desk shares no read for these values.");
-      }
-      const answers = [];
-      for (const [name, args, value] of calls) {
-        // One failed read (a schema refusal or a timeout) must not drop the answers already in.
-        const reply = await client.request("execute", { name, args, requestId: crypto.randomUUID() }).catch(() => null);
-        answers.push(App.deskAnswer(question.name, value, reply));
-      }
-      show(...answers);
+      const answers = await App.ask(question);
+      show(...answers.map(([value, reply]) => App.deskAnswer(question.name, value, reply)));
     } catch (error) {
       show(`The desk did not answer: ${error.message} The verdict above still stands.`);
     } finally {
-      client?.dispose();
       if (this.deskQuestion === question) {
         this.deskBusy = false;
         this.deskAsk.setAttribute("aria-disabled", "false");

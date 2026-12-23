@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track a parcel · Marrow Point Parcel</title>
+  <meta name="description" content="The tracking page of Marrow Point Parcel, a fictional demo courier: where a parcel is and whether any fee is due.">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="track-page">
+  <p class="demo-banner">Invented demo company. No real parcels, payments or people.</p>
+  <div class="brand-bar"><div>
+    <a class="brand" href="index.html"><img src="logo.svg" alt="" width="36" height="36"> Marrow Point Parcel</a>
+    <nav aria-label="Marrow Point Parcel pages">
+      <a href="track.html" aria-current="page">Track a parcel</a>
+      <a href="index.html#contact-heading">Is it really us?</a>
+      <a href="report.html">Report a message</a>
+    </nav>
+  </div></div>
+  <main>
+    <section class="card">
+      <form id="find">
+        <h1>Where is your parcel?</h1>
+        <label for="ref">Tracking number</label>
+        <div class="row">
+          <input id="ref" name="ref" maxlength="40" placeholder="MP-48213" autocomplete="off" required>
+          <button type="submit">Track</button>
+        </div>
+      </form>
+      <div id="found" role="status"></div>
+    </section>
+    <p>We never ask you to pay by a link in a text message. Our only website is <strong id="domain">the one you are on</strong>.</p>
+  </main>
+  <footer class="site-footer">
+    <p>Marrow Point Parcel is an invented company in the made-up town of Marrow Point. This page holds no names or addresses.</p>
+  </footer>
+  <script type="module">
+    // Shows the parcel of ?ref=, such as track.html?ref=MP-48213, with the same read the Sender Desk answers from.
+    import { checkReference } from "./js/parcels.js";
+    import { getSenderFacts } from "./js/desk.js";
+
+    const STOPS = ["Collected", "At our depot", "Out for delivery", "Delivered"];
+    const REACHED = { "MP-48213": 2, "MP-30577": 3, "MP-62044": 0, "MP-51990": 1 };
+    const line = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
+
+    document.getElementById("domain").textContent = getSenderFacts().domains.join(", ");
+    const ref = new URLSearchParams(location.search).get("ref");
+    if (ref) {
+      const parcel = checkReference(ref);
+      const found = document.getElementById("found");
+      document.getElementById("ref").value = ref.slice(0, 40);
+      if (parcel.exists) {
+        document.getElementById("find").hidden = true;
+        found.append(
+          line("p", "track-number", parcel.reference),
+          line("h1", "track-status", parcel.status),
+          line("p", "track-fee", parcel.fee_due ? `Fee due: ${parcel.fee}. ${parcel.how_to_pay}` : "No fee is due"),
+        );
+        const reached = REACHED[parcel.reference];
+        const stops = line("ol", "track-stops", "");
+        STOPS.forEach((name, index) => {
+          const stop = line("li", index <= reached ? "reached" : "", name);
+          if (index === reached) {
+            stop.setAttribute("aria-current", "step");
+          }
+          stops.append(stop);
+        });
+        found.append(stops);
+      } else {
+        found.append(line("p", "result", parcel.note || parcel.reason));
+      }
+    }
+  </script>
+</body>
+</html>

@@ -210,7 +210,7 @@ test("a desk with nothing to ask in the message is offered only through the assi
   page.box.value = Messages.BANK_CODE;
   await pressCheck();
   assert.equal(page.desk.hidden, true);
-  assert.match(page.company.textContent, /It has a Sender Desk: ask it through the assistant\.$/);
+  assert.match(page.company.textContent, /Its facts come from its own Sender Desk: ask it through the assistant\.$/);
 });
 
 test("a desk that cannot be reached leaves the verdict standing", async () => {
@@ -245,4 +245,51 @@ test("deskAnswer shows a fee, a missing record and a refusal in plain sentences"
   assert.equal(App.deskAnswer("Marrow Point Parcel", "x", {ok: false, reason: "Give a value"}), "x: the desk could not check it. Give a value.");
   assert.equal(App.deskAnswer("Marrow Point Parcel", "x", null), "x: the desk could not check it.");
   assert.equal(App.deskAnswer("Marrow Point Parcel", "x", {ok: true}), "x: the desk gave no answer this page can read.");
+});
+
+test("a real company that gives no answers is said to have confirmed and denied nothing", async () => {
+  page.box.value = Messages.CURATED_GENUINE;
+  await pressCheck();
+  assert.match(page.company.textContent, /Example Post does not answer questions here yet, so nobody has confirmed this message or denied it\. Type \S+ into your browser yourself/);
+  page.box.value = Messages.PLAIN;
+  await pressCheck();
+  assert.match(page.company.textContent, /nobody to ask\. Nobody has confirmed it or denied it\.$/);
+});
+
+test("a desk that is too slow is given up, and asked nothing afterwards", async () => {
+  const original = App.connectDesk;
+  let connect;
+  let asked = 0;
+  let disposed = 0;
+  App.connectDesk = () => new Promise((resolve) => { connect = resolve; });
+  App.PATIENCE = 20;
+  try {
+    await assert.rejects(App.ask({ name: "X", base: "https://desk.example/", references: [], contacts: ["a.example"] }), {message: "There was no answer within 0.02 seconds."});
+    connect({ request: async () => { asked += 1; }, dispose: () => { disposed += 1; } });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  } finally {
+    App.connectDesk = original;
+    App.PATIENCE = 15000;
+  }
+  assert.deepEqual([asked, disposed], [0, 1]);
+});
+
+test("an answer that is already in survives the time limit", async () => {
+  const original = App.connectDesk;
+  App.connectDesk = async () => ({
+    request: (method, call) => {
+      if (method === "catalog") {
+        return Promise.resolve([{name: "check_contact", effect: "read", inputSchema: {required: ["value"]}}, {name: "check_reference", effect: "read", inputSchema: {required: ["reference"]}}]);
+      }
+      return call.name === "check_contact" ? Promise.resolve({ok: true, belongs: false}) : new Promise(() => {});
+    },
+    dispose() {},
+  });
+  App.PATIENCE = 30;
+  try {
+    assert.deepEqual(await App.ask({name: "X", base: "https://desk.example/", references: ["MP-1"], contacts: ["a.example"]}), [["a.example", {ok: true, belongs: false}], ["MP-1", null]]);
+  } finally {
+    App.connectDesk = original;
+    App.PATIENCE = 15000;
+  }
 });

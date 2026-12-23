@@ -234,7 +234,7 @@ test("links are found anywhere, in any case and in any script", () => {
     ["Royal Mail: your parcel is held. Info at royalmail.com. Pay the 1.99 GBP fee now at ROYALMAIL-REDELIVERY.COM", ["royalmail.com", "royalmail-redelivery.com"]],
     ["Royal Mail: your parcel is held. Info at royalmail.com. Pay the fee here:https://royalmail-redelivery.top/pay", ["royalmail.com", "royalmail-redelivery.top"]],
     ["USPS: package suspended. Update address→https://usps-redelivery.top/x and visit usps.com", ["usps-redelivery.top", "usps.com"]],
-    ["UPS: [ups.com](https://ups-fees.top/pay) see ups.com", ["ups-fees.top", "ups.com"]],
+    ["UPS: [ups.com](https://ups-fees.top/pay) see ups.com", ["ups.com", "ups-fees.top"]],
     ["Royal Mail: track at royalmail.com, pay at rоyalmail.com/pay", ["royalmail.com", new URL("http://rоyalmail.com").hostname]],
   ];
   for (const [text, links] of cases) {
@@ -273,4 +273,62 @@ test("curated brand names match only in their own case, and only at the start of
   assert.equal(purchase.company, null);
   assert.equal(purchase.verdict, "cannot_tell");
   assert.ok(rules(real("Chase: unlock your card at https://secure-chase-login.top/")).includes("lookalike"));
+});
+
+// The rules added on 22 Dec after the run on real texts (proof/): set A showed what the checker missed.
+test("bad news with an unknown link is a warning sign, but not beside the company's own link", () => {
+  const evri = Checker.check("Evri: Sorry our driver missed you today. To rebook, proceed via: my.evri-rebook-slot.example", []);
+  assert.equal(evri.reasons.find((reason) => reason.rule === "problem_and_link").evidence, "missed you");
+  assert.equal(Checker.check("Sorry, we missed you today. We will try again tomorrow.", []).verdict, "cannot_tell");
+  assert.equal(check("Marrow Point Parcel: sorry, we missed you. New slot: https://marrow-point-parcel.github.io/track.html?ref=MP-48213").verdict, "matches");
+});
+
+test("a request for your details counts only beside an unknown link", () => {
+  const asked = Checker.check("Your parcel is at our sorting centre. Confirm your address here: https://track-post.top/x", []);
+  assert.equal(asked.reasons.find((reason) => reason.rule === "request").evidence, "Confirm your address");
+  assert.equal(Checker.check("Please update your address at the counter.", []).verdict, "cannot_tell");
+});
+
+test("words disguised with a look-alike letter are found, camel case and codes are not", () => {
+  for (const word of ["parceI", "deIivery", "PIease", "wiII", "del1vered"]) {
+    const result = Checker.check(`Your ${word} note`, []);
+    assert.equal(result.reasons.find((reason) => reason.rule === "disguised_word")?.evidence, word);
+  }
+  for (const word of ["IndusInd", "SImran", "MP-48213", "WiFi", "https://x.example/aIl", "FMPC1784760128", "Df9YrqIZHWd"]) {
+    assert.ok(!rules(Checker.check(`Your ${word} note`, [])).includes("disguised_word"), word);
+  }
+});
+
+test("a code given to you and cash at the door are not requests", () => {
+  for (const text of ["One Time Password is 249427. Do not share the OTP with anyone.", "Your verification code is 948889.", "948889 is the verification code to log in.", "OTP 295119 for your shipment.", "OTP for your account is generated.", "Out for delivery today by an agent (PIN 173). Please pay Rs.319.0 by cash."]) {
+    assert.equal(Checker.check(text, []).verdict, "cannot_tell", text);
+  }
+  assert.deepEqual(Checker.check("Reply with your PIN to keep the card.", []).found.asks, ["code"]);
+});
+
+test("a link glued to the word before it is read", () => {
+  assert.deepEqual(Checker.check("Wrong info. visit:zeyystr.example/3hF to receive your parcel", []).found.links, ["zeyystr.example"]);
+  assert.deepEqual(Checker.check("Mail:help@zeyystr.example now", []).found.links, ["zeyystr.example"]);
+});
+
+// The review of 22 Dec: plain requests that the first version of the new rules let through.
+test("plain requests for a code or a payment are not lost", () => {
+  assert.equal(check("Marrow Point Savings: what is your one-time code?").verdict, "not_from");
+  for (const words of ["can I have your PIN?", "read me the one-time code you just got", "call us with your password", "log in with your password here", "reply with your PIN or we block card 4006"]) {
+    assert.equal(check(`Marrow Point Savings: ${words}`).verdict, "not_from", words);
+  }
+  for (const text of ["Send the payment of 300 USD by wire today", "Your payment is due. Call us", "Bank: log in with your password at evil.top/x", "Pay 500 USD now with Cash App to keep your account.", "Make a payment of 45 USD here: evil.top/x", "We need your password to continue.", "Your PIN is required to release the parcel.", "Your payment is ready: evil.top/x"]) {
+    assert.equal(Checker.check(text, []).verdict, "warning", text);
+  }
+  assert.equal(Checker.check("Payment of INR 13 has been received on your card. Thank you.", []).verdict, "cannot_tell");
+  assert.equal(check("Marrow Point Parcel: your payment has arrived. Track at https://marrow-point-parcel.github.io/track.html?ref=MP-48213").verdict, "matches");
+});
+
+test("a foreign link glued to a real one is read too", () => {
+  const result = real("USPS: parcel held, see usps.com:evil-parcel.top/x");
+  assert.deepEqual(result.found.links, ["usps.com", "evil-parcel.top"]);
+  assert.equal(result.verdict, "warning");
+  assert.deepEqual(real("USPS usps.com:24help.top/x").found.links, ["usps.com", "24help.top"]);
+  assert.deepEqual(real("USPS parcel held evil.top/x,https://usps.com/track").found.links, ["evil.top", "usps.com"]);
+  assert.deepEqual(real("USPS usps.com:8080/track").found.links, ["usps.com"]);
 });

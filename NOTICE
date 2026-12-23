@@ -35,3 +35,15 @@ Adapted from the same commit (our changes are marked in each file's header):
   sites/*/tests/agentified.test.mjs or desk.test.mjs, and
   kit/sender-desk/template/tests/desk.test.mjs
                                        <- skills/agentify-website/templates/tests/agentified.test.mjs
+
+Fonts, under the SIL Open Font License 1.1 (OFL.txt beside each file), cut down to Latin letters:
+
+  sites/ask-the-sender/fonts/archivo-headline.woff2
+                                       <- Archivo (The Archivo Project Authors), weight 800, width 108
+  sites/marrow-point-parcel/fonts/barlow-condensed-bold.woff2
+                                       <- Barlow Condensed Bold (The Barlow Project Authors)
+
+The texts shown on sites/ask-the-sender/proof.html come from the sources named on that page:
+
+  github.com/wspr-ncsu/sms-phishing    MIT License, Copyright (c) 2023 wspr-ncsu
+  kaggle.com/datasets/dshah1612/sms-data   CC0 1.0

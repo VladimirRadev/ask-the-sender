@@ -3,28 +3,80 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ask the Sender: is this message really from that company?</title>
-    <meta name="description" content="Paste a text or email that claims to be from a courier or a bank. Code checks it against the company's own published contacts, and the assistant can ask the company's own Sender Desk.">
+    <title>Ask the Sender: don't tap the link, ask the company</title>
+    <meta name="description" content="A text says it comes from your parcel company or your bank. One click asks the company itself, on its own website: is this link yours? No key, no account.">
     <!-- No favicon request, so the browser console stays empty. -->
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="js/page.js"></script>
+    <script type="module" src="js/ask.js"></script>
     <script type="module" src="site.js"></script>
   </head>
-  <body>
-    <a class="skip-link" href="#message">Skip to the message box</a>
-    <header class="site-header">
+  <body class="home">
+    <a class="skip-link" href="#ask-button">Skip to the button that asks the company</a>
+    <header class="top">
+      <p class="wordmark"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 3h22a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H15l-8 7v-7H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#14161f"/><path d="M8 13h13m-5-5 5.5 5-5.5 5" fill="none" stroke="#ffd43b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> Ask the Sender</p>
       <nav class="site-nav" aria-label="Ask the Sender pages">
-        <a href="./" aria-current="page">Check a message</a>
+        <a href="./" aria-current="page">Ask</a>
+        <a href="proof.html">Proof</a>
         <a href="directory.html">Directory</a>
-        <a href="kit.html">Sender Desk kit</a>
+        <a href="kit.html">Kit for companies</a>
       </nav>
-      <h1>Ask the Sender</h1>
-      <p>Got a text from your "bank" or "courier"? Check it here before you tap anything, and ask the company itself.</p>
     </header>
     <main>
+      <section class="ask" aria-labelledby="ask-heading">
+        <h1 id="ask-heading">Don't tap the link. <span>Ask the company.</span></h1>
+
+        <div class="scene" id="scene" data-state="ready">
+          <div class="wire" aria-hidden="true"><i></i></div>
+
+          <div class="side side-phone">
+            <div class="phone">
+              <p class="phone-from"><b>MP Parcel</b><span>Text message, unknown number</span></p>
+              <p class="bubble" id="ask-message">Marrow Point Parcel: your parcel MP-48213 is on hold. Pay the 1.99 EUR redelivery fee within 24 hours: <span class="bad-link">https://marrowpoint-parcel-help.example/pay</span></p>
+              <div class="reply" id="ask-reply" role="status"></div>
+            </div>
+          </div>
+
+          <div class="middle">
+            <button type="button" id="ask-button" aria-describedby="ask-sends">Ask Marrow Point Parcel</button>
+            <p id="ask-sends">Contacts marrow-point-parcel.github.io and sends it only the parcel number and the link's address. No key, no account.</p>
+          </div>
+
+          <div class="side side-company">
+            <figure class="browser">
+              <figcaption>
+                <a id="company-link" href="https://marrow-point-parcel.github.io/track.html" target="_blank" rel="noopener"><span id="company-domain">marrow-point-parcel.github.io</span><span class="visually-hidden"> (the company's own website, opens in a new tab)</span></a>
+                <span class="tag">Invented demo company</span>
+              </figcaption>
+              <div class="browser-page">
+                <!-- Until the button is pressed this is a picture: nothing is loaded from the company before the visitor
+                     asks. Then its real page opens over it, from its own address. inert: a view; the link above opens it. -->
+                <img src="img/marrow-point-parcel-page.webp" width="1076" height="980" alt="The tracking page of Marrow Point Parcel: Where is your parcel?">
+                <iframe id="company-page" title="Tracking page of Marrow Point Parcel" inert tabindex="-1"></iframe>
+                <p class="asked" id="ask-question" hidden></p>
+              </div>
+            </figure>
+          </div>
+        </div>
+
+        <div class="pass-on" id="pass-on" hidden>
+          <h2>Tell the person who got it</h2>
+          <p id="pass-on-text"></p>
+          <button type="button" id="pass-on-copy">Copy this text</button>
+          <span id="pass-on-done" role="status"></span>
+        </div>
+      </section>
+
+      <section class="why" aria-labelledby="why-heading">
+        <h2 id="why-heading">Why not let a program decide?</h2>
+        <p class="why-number"><b>45</b> of 200</p>
+        <p>We wrote one that reads the text and looks for warning signs, and ran it on 200 real texts. It was wrong 45 times: it missed 25 scams and suspected 20 real texts. <strong>The company does not have to guess.</strong> <a href="proof.html">See every mistake</a></p>
+      </section>
+
       <section id="checker" class="checker" aria-labelledby="checker-heading">
-        <h2 id="checker-heading">Check a message</h2>
+        <h2 id="checker-heading">Check your own message</h2>
+        <p class="lead">First the program on this page looks for warning signs. Then, if the company in the message gives answers, you can ask it. No real company does that yet, so for a real message you get warning signs, or "cannot tell", and the company's official address where we know it.</p>
         <form id="check-form" novalidate>
           <label for="message">Paste the message you received</label>
           <p id="message-hint" class="hint">Check runs on this page only: the message is not sent anywhere. It never says a message is safe.</p>
@@ -64,8 +116,20 @@
         </div>
       </section>
 
+      <section class="real" aria-labelledby="real-heading">
+        <h2 id="real-heading">What is real here, and what is a demo</h2>
+        <dl>
+          <dt>Real</dt>
+          <dd>The question and the answer. When you press the button, your browser asks a second website at its own address, and that website answers. No AI is involved. The web address is the proof of who is speaking; there is no other signature.</dd>
+          <dt>Demo</dt>
+          <dd>Marrow Point Parcel and Marrow Point Savings are invented companies, and we built their websites too. A real company would run its own. The parcel, the text and the scam address are invented as well.</dd>
+          <dt>Not yet</dt>
+          <dd>No real parcel company or bank gives such an answer today. Any of them can, with <a href="kit.html">one folder on its own website</a>. Until then we list only the official web addresses of ten real companies, copied from their websites. If nobody has answered, this page says so.</dd>
+        </dl>
+      </section>
+
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask the assistant</h2>
+        <h2 id="assistant-heading">Let an assistant ask for you</h2>
         <p>It explains the verdict in plain words, in your language, and can ask the company's own Sender Desk about the reference and the link, after you agree on a card that shows the exact question.</p>
         <p class="assistant-note">If you use the assistant, your chat messages and the message in the box go to the AI provider you choose in the settings below. Only a reference number and a link's domain ever go to a company's desk.</p>
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still check messages above.</p>

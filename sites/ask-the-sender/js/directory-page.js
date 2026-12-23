@@ -59,7 +59,7 @@ export class DirectoryPage {
     const item = this.element("li", "", "directory-entry");
     item.append(this.element("h3", facts.organisation));
     item.append(this.element("p", published
-      ? `Published by the company: its own Sender Desk passed every check on ${entry.checked}.`
+      ? `Published by the company: its own Sender Desk has passed every nightly check since ${entry.checked}.`
       : "Community-curated, not published by the brand.", published ? "trust trust-published" : "trust trust-curated"));
     const list = this.element("dl");
     for (const [key, label] of DirectoryPage.FIELDS) {

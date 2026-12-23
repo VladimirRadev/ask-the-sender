@@ -6,14 +6,24 @@
   --primary: #13315c;
   --focus: #b45309;
   --line: #d1d5db;
+  --night: #14161f;
+  --day: #cdeae4;
+  --harbour: #0a4f55;
+  --call: #ffd43b;
+  --stop: #c81e1e;
   font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
   background: #f8fafc;
 }
 
+/* Archivo, SIL Open Font License 1.1 (fonts/OFL.txt). */
+@font-face { font-family: "Ask Headline"; src: url("fonts/archivo-headline.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
 body { margin: 0 auto; max-width: 960px; padding: 0 16px 32px; }
 h1, h2, h3, h4 { line-height: 1.25; }
-h1 { margin: 0 0 8px; font-size: 2rem; color: var(--primary); }
+h1, h2, .wordmark, .card-headline, .why-number, .big-number { font-family: "Ask Headline", "Arial Black", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+h1 { margin: 0 0 8px; font-size: 2.3rem; line-height: 1.08; color: var(--night); }
+h2 { color: var(--night); }
 .site-header { padding: 28px 0 8px; }
 .site-header p { margin: 0; font-size: 1.1rem; }
 .site-footer { margin-top: 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
@@ -43,13 +53,131 @@ pre { background: #f3f4f6; border-radius: 8px; padding: 12px; font-size: 0.88rem
 /* A visible focus ring for keyboard users on every control. */
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.checker { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.checker { box-sizing: border-box; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
 .checker h2 { margin-top: 0; }
 label[for="message"] { display: block; font-weight: 700; }
 .hint { color: var(--muted); font-size: 0.92rem; margin: 4px 0 8px; }
 textarea { box-sizing: border-box; width: 100%; font: inherit; padding: 10px; border: 1px solid #6b7280; border-radius: 8px; }
 textarea[aria-invalid="true"] { border-color: #b91c1c; }
 .error { color: #b91c1c; font-weight: 600; margin: 6px 0 0; }
+
+/* The first screen. Left is dark: a text from nobody knows whom. Right is light: the company at its own
+   address. The button sits on the border between them, and the answer crosses it. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home { max-width: none; padding: 0; background: #fff; }
+.home .top, .home main > section:not(.ask), .home .site-footer { width: min(960px, 100% - 32px); margin-inline: auto; }
+.home .top { width: min(1200px, 100% - 32px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 14px 0 6px; }
+.home .site-nav { margin: 0; }
+.wordmark { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.15rem; }
+.ask h1 { width: min(1200px, 100% - 32px); margin: 6px auto 18px; font-size: clamp(2.15rem, 4.5vw, 3.7rem); line-height: 1.02; letter-spacing: -0.035em; text-align: center; text-wrap: balance; }
+.ask h1 span { color: var(--harbour); }
+
+.scene { position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) 250px minmax(0, 1fr); align-items: center; padding: 28px max(16px, 50vw - 600px); background: linear-gradient(90deg, var(--night) 50%, var(--day) 50%); }
+.side, .middle { position: relative; }
+.middle { z-index: 1; text-align: center; }
+#ask-button { width: 100%; padding: 18px 14px; font: 800 1.35rem/1.15 "Ask Headline", system-ui, sans-serif; color: var(--night); background: var(--call); border: 0; border-radius: 16px; box-shadow: 0 0 0 6px #fff, 0 14px 30px rgb(0 0 0 / 0.35); cursor: pointer; text-wrap: balance; }
+#ask-button:hover { background: #ffdf66; }
+#ask-button:active { translate: 0 2px; }
+#ask-button[aria-disabled="true"] { cursor: progress; }
+#ask-button:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 8px; }
+#ask-sends { overflow-wrap: anywhere; margin: 20px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 0.85rem; line-height: 1.4; background: #fff; }
+
+.phone { box-sizing: border-box; position: relative; width: min(372px, 100%); min-height: 512px; margin: 0 auto; padding: 14px 14px 20px; border: 9px solid #000; border-radius: 42px; background: #f3f4f8; box-shadow: 0 0 0 2px #4b4f60, 0 24px 50px rgb(0 0 0 / 0.5); }
+.phone-from { display: grid; justify-items: center; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid #d9dbe5; font-size: 0.8rem; color: var(--muted); }
+.phone-from b { font-size: 1rem; color: var(--ink); }
+.bubble { position: relative; margin: 0 26px 0 0; padding: 11px 14px; border-radius: 20px 20px 20px 5px; background: #dfe1ea; font-size: 1rem; line-height: 1.4; }
+.bad-link { color: #1d4ed8; text-decoration: underline; overflow-wrap: anywhere; }
+.reply { min-height: 0; }
+.card { position: relative; margin: 14px -4px 0 14px; padding: 0 14px 12px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 3px var(--harbour), 0 14px 30px rgb(10 79 85 / 0.35); overflow: hidden; }
+.card p { margin: 0; }
+.card .card-from { display: grid; margin: 0 -14px; padding: 8px 14px; font-size: 0.8rem; line-height: 1.4; overflow-wrap: anywhere; color: #fff; background: var(--harbour); }
+.card-from b { font-size: 1rem; }
+.card-headline { padding-top: 10px; font-size: 1.55rem; line-height: 1.1; letter-spacing: -0.02em; }
+.card-detail { padding-top: 6px; }
+.card-stamp { padding-top: 8px; font-size: 0.8rem; color: var(--muted); }
+.card-exact { margin-top: 4px; font-size: 0.8rem; }
+.card-exact summary { cursor: pointer; padding: 4px 0; color: var(--harbour); font-weight: 600; }
+.card-exact pre { max-height: 130px; overflow: auto; margin: 4px 0 0; font-size: 0.72rem; }
+
+.browser { position: relative; width: min(430px, 100%); margin: 0 auto; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px var(--harbour), 0 24px 50px rgb(10 79 85 / 0.3); }
+.browser figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 8px 10px; background: #e8ecef; }
+.browser a { flex: 1 1 200px; padding: 5px 12px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 0.82rem; white-space: nowrap; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.browser a:hover { text-decoration: underline; }
+.tag { padding: 3px 8px; border-radius: 6px; background: #ffe3d8; color: #7a2508; font-size: 0.72rem; font-weight: 600; }
+.browser-page { position: relative; height: 392px; overflow: hidden; background: #f6f8fa; }
+.browser-page img { display: block; width: 100%; height: auto; }
+/* The page is drawn at 5/4 of the frame's width and scaled down, so it looks as in a real window. */
+#company-page { position: absolute; inset: 0 auto auto 0; width: 125%; height: 125%; border: 0; scale: 0.8; transform-origin: 0 0; }
+#company-page:not([data-open]) { visibility: hidden; }
+.asked { position: absolute; inset: auto 12px 12px; margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 0.95rem; font-weight: 600; overflow-wrap: anywhere; background: var(--call); box-shadow: 0 10px 24px rgb(0 0 0 / 0.25); }
+
+.wire { position: absolute; z-index: 0; inset: 50% calc(max(16px, 50vw - 600px) + 120px) auto; height: 4px; margin-top: -30px; background: repeating-linear-gradient(90deg, #8b90a5 0 9px, transparent 9px 18px); }
+.wire i { position: absolute; top: -8px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--call); box-shadow: 0 0 0 4px #fff; opacity: 0; }
+.scene[data-state="answered"] .wire { background: linear-gradient(90deg, #5fd3c4 50%, var(--harbour) 50%); }
+.scene[data-state="answered"][data-ours="false"] .bubble { color: #565b6b; }
+.scene[data-state="answered"][data-ours="false"] .bad-link { color: inherit; text-decoration: line-through var(--stop) 2px; }
+.scene[data-state="answered"][data-ours="false"] .bubble::after { content: "NOT OURS" / ""; position: absolute; right: -34px; bottom: 4px; padding: 3px 9px; border: 4px solid var(--stop); border-radius: 8px; font: 800 1.3rem/1 "Ask Headline", system-ui, sans-serif; color: var(--stop); background: #fff; rotate: -9deg; }
+.scene[data-state="unanswered"] .card { box-shadow: 0 0 0 3px #6b7280; }
+
+.pass-on { width: min(720px, 100% - 32px); margin: 24px auto 0; }
+.pass-on h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.pass-on p { margin: 0 0 12px; padding: 12px 16px; border-left: 5px solid var(--harbour); background: #eef7f5; overflow-wrap: anywhere; }
+.pass-on button { font: inherit; font-weight: 700; padding: 10px 20px; color: #fff; background: var(--night); border: 0; border-radius: 10px; cursor: pointer; }
+
+/* The Proof page. */
+.quiz { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; padding: 24px; border-radius: 18px; background: var(--night); }
+.quiz > div { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.quiz .bubble { margin: 0; font-size: 1.1rem; background: #fff; }
+.quiz-button { align-self: start; font: inherit; font-weight: 700; padding: 12px 20px; border: 0; border-radius: 12px; background: var(--call); color: var(--night); cursor: pointer; }
+.quiz-button:focus-visible { outline: 4px solid #fff; }
+#quiz-answer { grid-column: 1 / -1; min-height: 1.6em; margin: 0; font-weight: 600; color: #fff; }
+.proof section:not(.quiz) { margin-top: 44px; }
+.groups { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; margin: 18px 0; }
+.groups h3, .groups p { margin: 0; }
+.dots { display: grid; grid-template-columns: repeat(17, 1fr); gap: 5px; margin-top: 10px; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: #a9d8d0; }
+.dots .wrong { background: #a11212; }
+.texts { padding: 0; list-style: none; }
+.texts li { margin: 8px 0; padding: 9px 14px; border-radius: 14px 14px 14px 4px; background: #e8eaf1; overflow-wrap: anywhere; }
+
+.why { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 32px; margin-top: 56px; }
+.why h2 { grid-column: 1 / -1; margin: 0 0 6px; font-size: 1.7rem; }
+.why-number { margin: 0; font-size: 1.5rem; line-height: 1; }
+.why-number b { display: block; font-size: 5.6rem; line-height: 0.95; color: var(--stop); }
+.home .checker { margin-top: 48px; }
+.checker h2, .real h2, .assistant h2 { font-size: 1.7rem; }
+.lead { margin: -8px 0 14px; }
+.real { margin-top: 48px; }
+.real dl { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px 20px; margin: 0; }
+.real dt { font-weight: 700; }
+.real dd { margin: 0; }
+
+@media (max-width: 860px) {
+  .scene { grid-template-columns: minmax(0, 1fr); padding: 0; background: none; }
+  .side-phone { padding: 20px 16px 14px; background: var(--night); }
+  .phone { min-height: 0; padding-bottom: 16px; border-width: 7px; border-radius: 32px; }
+  .middle { padding: 0 24px; background: linear-gradient(var(--night) 50%, var(--day) 50%); }
+  #ask-sends { margin-top: 14px; }
+  .side-company { padding: 18px 16px 24px; background: var(--day); }
+  .browser-page { height: 330px; }
+  .wire { display: none; }
+  .why, .quiz, .groups { grid-template-columns: 1fr; gap: 10px; }
+  .groups { gap: 26px; }
+  .quiz { gap: 26px; padding: 18px; }
+  .real dl { grid-template-columns: 1fr; gap: 2px; }
+  .real dd { margin-bottom: 14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-state="asking"] .wire i { opacity: 1; animation: cross 0.9s ease-in-out infinite alternate; }
+  .asked { animation: rise 0.3s ease-out; }
+  .scene[data-state="answered"] .card { animation: land 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+  .scene[data-state="answered"][data-ours="false"] .bubble::after { animation: stamp 0.25s 0.45s ease-in backwards; }
+  @keyframes cross { from { left: 0; } to { left: calc(100% - 20px); } }
+  @keyframes rise { from { opacity: 0; translate: 0 20px; } }
+  @keyframes land { from { opacity: 0; translate: 90% -30px; rotate: 6deg; } }
+  @keyframes stamp { from { opacity: 0; scale: 2.2; } }
+}
 
 /* Only the checker's buttons: the assistant's buttons keep the runtime's own look. */
 .checker button { font: inherit; cursor: pointer; border-radius: 8px; padding: 8px 16px; border: 1px solid var(--primary); background: var(--primary); color: #fff; }

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Proof: 200 real texts, 45 mistakes. Ask the Sender</title>
+    <meta name="description" content="We ran the checker of Ask the Sender on 200 real scam, parcel and bank texts and show every one it got wrong.">
+    <!-- No favicon request, so the browser console stays empty. -->
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/proof-page.js"></script>
+  </head>
+  <body class="proof">
+    <a class="skip-link" href="#numbers">Skip to the numbers</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Ask the Sender pages">
+        <a href="./">Ask</a>
+        <a href="proof.html" aria-current="page">Proof</a>
+        <a href="directory.html">Directory</a>
+        <a href="kit.html">Kit for companies</a>
+      </nav>
+      <h1>One of these is a scam. Which one?</h1>
+    </header>
+    <main>
+      <section class="quiz" aria-label="Two real texts">
+        <div>
+          <p class="bubble">Delivery attempt has been made for package (###). Please follow the link below: myevri-missed-item[.]com to schedule a redelivery.</p>
+          <button type="button" id="quiz-left" class="quiz-button">This is the scam</button>
+        </div>
+        <div>
+          <p class="bubble">Refund Unsuccessful: The Refund of Rs. ### could not be completed based on the bank account details shared by you. Please update your bank account details by clicking here fkrt[.]it/…</p>
+          <button type="button" id="quiz-right" class="quiz-button">This is the scam</button>
+        </div>
+        <p id="quiz-answer" role="status"></p>
+      </section>
+
+      <section id="numbers" aria-labelledby="numbers-heading">
+        <h2 id="numbers-heading">Our checker reads texts too. It was wrong 45 times out of 200.</h2>
+        <p><strong>The checker had never seen these 200 texts.</strong> We improved its rules on 200 other texts, then ran it on these once. Before the improvement it caught 29 of these 100 scams, now 75.</p>
+        <p>Each dot is one real text. A dark red dot is a mistake.</p>
+        <div id="dots" class="groups"></div>
+        <p>A scam text counts as right when the checker shows warning signs, a real text when it does not. It never called a scam text a match with a real company. The checker is a fixed list of rules, not an AI, and it runs in your browser.</p>
+      </section>
+
+      <section aria-labelledby="company-heading">
+        <h2 id="company-heading">Why we ask the company instead</h2>
+        <p>A company knows its own web addresses, so its answer about a link is a yes or a no, not a guess. We could test one half of that. We list the official web addresses of ten real companies, such as DHL and USPS. Of the 200 scam texts we collected, 36 name one of them, some in odd spellings such as "U.S.P.S". <strong>None of their links goes to an address on that company's list.</strong> That was to be expected: the researchers collected these texts because their links were on phishing lists.</p>
+        <p>The other half is not tested: no real company answers through this website yet, so we cannot show how well it would confirm its real texts.</p>
+      </section>
+
+      <section aria-labelledby="mistakes-heading">
+        <h2 id="mistakes-heading">Every mistake</h2>
+        <p>Names, digits and link endings are hidden, and [.] stands for the dot in a link so that nobody opens one.</p>
+        <h3>Scams it missed: it said "Cannot tell"</h3>
+        <ul id="missed" class="texts"></ul>
+        <h3>Real texts it suspected: it said "Warning signs"</h3>
+        <ul id="suspected" class="texts"></ul>
+        <noscript><p>These lists need JavaScript. The same data is in <a href="data/proof.json">data/proof.json</a>.</p></noscript>
+      </section>
+
+      <section aria-labelledby="method-heading">
+        <h2 id="method-heading">How we tested</h2>
+        <ol>
+          <li>On 22 December 2026 we picked 400 texts, half of them scams, by a fixed rule and a fixed random order, and saved their fingerprints. An AI assistant read through the texts once and took out wrong labels, casino adverts and shop adverts. Adverts from banks stayed in. Then we wrote down what counts as right. Only after that did we run anything.</li>
+          <li>The first 200 were for learning. The checker caught 43 of 100 scams, we improved its rules, and it caught 92.</li>
+          <li>The other 200 are the ones above. We ran them once with the improved checker, and those are the numbers here. The old checker had suspected 22 of these 100 real texts, the new one suspects 20.</li>
+          <li>Later we repaired it again: three mistakes were links written directly after a colon, which it did not see, and a review found questions such as "what is your one-time code?" that it let through. The checker on this website today is wrong 42 times on the same texts. That number proves less, because by then we had seen them.</li>
+        </ol>
+        <h3>Where the texts come from</h3>
+        <ul>
+          <li><strong>Scam texts:</strong> the messages published with <a href="https://github.com/wspr-ncsu/sms-phishing">On SMS Phishing Tactics and Infrastructure</a> (Nahapetyan and others, IEEE Security and Privacy 2024, MIT licence). They arrived at public phone numbers between May 2022 and May 2023, and their links were on phishing lists. We hid names, numbers and link endings.</li>
+          <li><strong>Real parcel and bank texts:</strong> <a href="https://www.kaggle.com/datasets/dshah1612/sms-data">SMS-Data</a> (CC0 1.0), the inboxes of delivery riders in India in 2022. We used only texts from the registered sender names of banks, shops and parcel companies. We publish no text except the mistakes above.</li>
+        </ul>
+        <h3>What this does not show</h3>
+        <ul>
+          <li>The real texts are all from India. The scam texts mostly name companies from Australia, North America and the United Kingdom. All are in English. Other countries may give other numbers.</li>
+          <li>All texts are from 2021 to 2023, not from this month.</li>
+          <li>A scam text without a link was left out, so we do not know how the checker does on those.</li>
+        </ul>
+        <p><a href="https://github.com/VladimirRadev/ask-the-sender/tree/main/proof">The rules, the fingerprints and the programs to repeat it</a></p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>The companies named in these texts have nothing to do with this website.</p>
+    </footer>
+  </body>
+</html>
